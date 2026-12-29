@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<body style="margin:0;background:#efe8d4;color:#8c1c1c;font:16px serif;display:grid;place-items:center;height:100vh">Đang chuẩn bị mod…
+<script id="goi" type="application/json">[]</script>
+<script>
+// Ghi mod nhúng sẵn vào kho mod của game (IndexedDB tu-tien-mods) trước khi game mở. dung.ps1 điền danh sách mod.
+const KHO = 'tu-tien-mods', DAU = 'vkw:mod', CAI_DAT = 'tu-tien:mods';
+const BANG = { snapshots: 'at', mods: 'id', handles: 'key', yearMarks: 'year' };
+const doc = (k) => { try { return JSON.parse(localStorage.getItem(k)) ?? {}; } catch { return {}; } };
+const cho = (r) => new Promise((ok, loi) => { r.onsuccess = () => ok(r.result); r.onerror = () => loi(r.error); });
+
+function mo(ban) {
+  const r = indexedDB.open(KHO, ban);
+  r.onupgradeneeded = () => {
+    for (const [ten, khoa] of Object.entries(BANG)) {
+      if (!r.result.objectStoreNames.contains(ten)) r.result.createObjectStore(ten, { keyPath: khoa });
+    }
+  };
+  return cho(r);
+}
+
+function moiHon(a, b) { // bản a mới hơn bản b
+  const so = (v) => String(v).split('.').map((x) => parseInt(x, 10) || 0);
+  const [x, y] = [so(a), so(b)];
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  return false;
+}
+
+async function nap(ds) {
+  const dau = doc(DAU);
+  const moi = ds.filter((m) => dau[m.id] !== m.ma); // đã nạp bản này rồi thì tôn trọng việc người chơi tắt, gỡ hay thay bản khác
+  if (!moi.length) return;
+  // Game nâng cấp kho lên bản cao hơn 4 thì mở theo bản đang có
+  const db = await mo(4).catch((e) => { if (e?.name === 'VersionError') return mo(); throw e; });
+  try {
+    const daGhi = [];
+    for (const m of moi) {
+      const cu = await cho(db.transaction('mods').objectStore('mods').get(m.id));
+      if (cu ? moiHon(cu.version, m.version) : dau[m.id]) continue;
+      const files = Object.fromEntries(Object.entries(m.files).map(([p, chu]) => [p, new TextEncoder().encode(chu).buffer]));
+      const gio = Date.now() + daGhi.length;
+      const t = db.transaction('mods', 'readwrite');
+      t.objectStore('mods').put({ id: m.id, name: m.name, version: m.version, source: 'file', label: `${m.id}.zip`, files, addedAt: cu?.addedAt ?? gio, updatedAt: gio });
+      await new Promise((ok, loi) => { t.oncomplete = ok; t.onerror = t.onabort = () => loi(t.error); });
+      daGhi.push(m.id);
+    }
+    const cd = doc(CAI_DAT);
+    cd.order = Array.isArray(cd.order) ? cd.order : []; cd.enabled ??= {}; cd.options ??= {};
+    for (const id of daGhi) { cd.enabled[id] ??= true; if (!cd.order.includes(id)) cd.order.push(id); }
+    localStorage.setItem(CAI_DAT, JSON.stringify(cd));
+    localStorage.setItem(DAU, JSON.stringify({ ...dau, ...Object.fromEntries(moi.map((m) => [m.id, m.ma])) }));
+  } finally { db.close(); }
+}
+
+// Tắt app lúc game đang tải thì game tưởng mod làm hỏng: lần sau tự tắt mod và rủ xóa nội dung mod khỏi save.
+// Bỏ dấu đó hai lần liền; lần thứ ba vẫn còn thì mod hỏng thật, để game mở không mod.
+function thuLai() {
+  const CO = 'tu-tien:mods.booting', DEM = 'vkw:tai-do';
+  const lan = localStorage.getItem(CO) ? (Number(localStorage.getItem(DEM)) || 0) + 1 : 0;
+  if (lan === 1 || lan === 2) localStorage.removeItem(CO);
+  localStorage.setItem(DEM, String(lan > 2 ? 0 : lan));
+}
+try { thuLai(); } catch { /* kho lưu bị chặn thì nap() báo */ }
+
+const het = new Promise((_, loi) => setTimeout(() => loi(new Error('kho mod không trả lời')), 6000));
+Promise.race([nap(JSON.parse(document.getElementById('goi').textContent)), het])
+  .then(() => VanKiepWeb.xong(''), (e) => VanKiepWeb.xong(String(e?.message ?? e)));
+</script>

@@ -109,7 +109,8 @@ export function dangKyNhanQua(tt, mod) {
     if (!cu) throw loi('Trên sông không thấy bóng người này.');
     return { cu, than: !!than };
   };
-  const duCanh = (nv) => { if (nv.canhGioi < S.TRUONG_HA.canh) throw loi(`Phải tới ${CANH_GIOI[S.TRUONG_HA.canh].ten} mới nhìn thấy Trường Hà Thời Gian.`); };
+  // người thân có huyết mạch dẫn đường nên Luyện Khí đã tìm được; đệ tử thì phải tự nhìn thấy sông
+  const duCanh = (nv, than) => { const c = than ? S.CHAN_LINH.canh : S.TRUONG_HA.canh; if (nv.canhGioi < c) throw loi(`Phải tới ${CANH_GIOI[c].ten} mới tìm được người này.`); };
 
   /** Cho người đã chết sống lại ngay tại chỗ ngươi đứng, xóa mọi dấu truy tìm. Trả [id, người]. */
   const hoiSinh = (ctx, h, id, cu, them = {}) => {
@@ -152,12 +153,13 @@ export function dangKyNhanQua(tt, mod) {
     ranh(ctx);
     const { run } = ctx;
     const nv = run.nhanVat;
-    duCanh(nv);
     const { cu, than } = timMat(run, id);
+    duCanh(nv, than);
     if (!than) throw loi('Chân linh người này vẫn ở trên sông, gọi về được ngay.');
     if (h.data()?.linh?.[id] !== undefined) throw loi('Đã truy ra chân linh người này.');
     tra(ctx, S.giaTruyLinh(cu.canhGioi));
     const noi = DIEN.map((x, i) => i).filter((i) => DIEN[i][1] <= nv.canhGioi).slice(-S.CHAN_LINH.dien);
+    if (!noi.length) noi.push(0); // chưa đánh nổi điện nào thì vẫn còn đường ký khế ước
     const o = h.random() < S.CHAN_LINH.song ? 'song' : noi[Math.floor(h.random() * noi.length)];
     h.setData({ ...h.data(), linh: { ...h.data()?.linh, [id]: o } });
     const ten = `${vaiCua(cu)} ${cu.ten}`;
@@ -169,8 +171,8 @@ export function dangKyNhanQua(tt, mod) {
     ranh(ctx);
     const { run } = ctx;
     const nv = run.nhanVat;
-    duCanh(nv);
     const { cu, than } = timMat(run, id);
+    duCanh(nv, than);
     const o = h.data()?.linh?.[id];
     if (than && o !== 'song') throw loi(o === undefined ? 'Phải truy ra chân linh trước.' : `Người này đang bị ${DIEN[o][0]} giữ, phải xuống Địa Phủ mà đòi.`);
     const lan = h.data()?.goi?.[id] ?? 0;
@@ -189,8 +191,8 @@ export function dangKyNhanQua(tt, mod) {
   mod.addAction('xuong_dia_phu', (ctx, { id }, h) => {
     ranh(ctx);
     const { run } = ctx;
-    duCanh(run.nhanVat);
-    const { cu } = timMat(run, id);
+    const { cu, than } = timMat(run, id);
+    duCanh(run.nhanVat, than);
     const dien = h.data()?.linh?.[id];
     if (typeof dien !== 'number') throw loi('Người này không ở dưới Địa Phủ.');
     if (run.nhanVat.thuongThe >= 2) throw loi('Thương thế còn nặng, xuống Địa Phủ lúc này thì ở lại luôn.');
@@ -282,21 +284,23 @@ export function giaoDienNhanQua(tt, mod) {
   bang('truong_ha', 'Trường Hà Thời Gian', (el, run, kit) => {
     const nv = run.nhanVat;
     const du = nv.canhGioi >= S.TRUONG_HA.canh;
-    const khoa = !du || !!(run.tran || run.active);
+    const ban = !!(run.tran || run.active);
+    // lý do khóa ghi thẳng lên nút
+    const vuong = (canhCan, tien = 0) => (nv.canhGioi < canhCan ? `Cần ${CANH_GIOI[canhCan].ten}` : ban ? 'Đang dở việc khác' : nv.linhThach < tien ? 'Không đủ linh thạch' : '');
+    const nut = (text, ly, kind, onClick) => ({ text: ly || text, ...(kind ? { kind } : {}), disabled: !!ly, onClick });
     const d = doc(run);
     const than = thanMat(run);
     const deTu = deTuMat(run);
     const con = tt.core['character/character'].thoNguyenToiDa(nv) - nv.tuoi;
     const lucMat = (n) => (n.to ? 'Mất từ trước khi ngươi vào đời' : `Mất năm ${so(n.namMat ?? 0)}, ${CHET[n.deathCause] ?? 'không rõ vì sao'}`);
     el.append(kit.text({ text: 'Người đã chết vẫn trôi đâu đó trên sông. Người thân thì phải nhỏ máu truy chân linh trước: còn trên sông thì trả thọ nguyên mà kéo về, đã xuống Địa Phủ thì tới đòi hoặc ký khế ước. Cảnh giới của họ còn nguyên.', variant: 'muted', block: true }));
-    if (!du) el.append(kit.text({ text: `Cần tới ${CANH_GIOI[S.TRUONG_HA.canh].ten}.`, variant: 'hint', block: true }));
 
-    const theGoi = (id, n, phu) => {
+    const theGoi = (id, n, phu, canhCan) => {
       const gia = S.giaTruongHa(nv.canhGioi, n.canhGioi, CANH_GIOI[nv.canhGioi].thoNguyen, d.goi?.[id] ?? 0);
       return kit.card({
         title: n.ten, subtitle: phu, text: `${lucMat(n)}. Đang trôi trên Trường Hà.`,
         mount: (o) => o.append(kit.row({ label: 'Phải trả', value: `${so(gia.tho)} năm thọ, ${so(gia.tien)} linh thạch` })),
-        buttons: [{ text: con <= gia.tho ? 'Không đủ thọ nguyên' : nv.linhThach < gia.tien ? 'Không đủ linh thạch' : 'Kéo về', kind: 'primary', disabled: khoa || con <= gia.tho || nv.linhThach < gia.tien, onClick: () => lam('truong_ha', { id }) }],
+        buttons: [nut('Kéo về', vuong(canhCan, gia.tien) || (con <= gia.tho ? 'Không đủ thọ nguyên' : ''), 'primary', () => lam('truong_ha', { id }))],
       });
     };
 
@@ -307,7 +311,7 @@ export function giaoDienNhanQua(tt, mod) {
       el.append(kit.card({
         title: run.npc[id].ten, subtitle: DIEN[k.dien][0], text: `Còn ${so(Math.max(0, k.han - run.nam))} năm để nộp. Tới hạn mà trong túi không đủ thì âm sai bắt người về.`,
         mount: (o) => o.append(kit.row({ label: 'Linh Tinh', value: `${so(co)}/${so(k.tinh)}` })),
-        buttons: [{ text: 'Nộp khế ước', kind: 'primary', disabled: !!(run.tran || run.active) || co < k.tinh, onClick: () => lam('tra_khe', { id }) }],
+        buttons: [nut('Nộp khế ước', ban ? 'Đang dở việc khác' : co < k.tinh ? 'Chưa đủ Linh Tinh' : '', 'primary', () => lam('tra_khe', { id }))],
       }));
     }
 
@@ -316,20 +320,21 @@ export function giaoDienNhanQua(tt, mod) {
     for (const [id, n] of than) {
       const o = d.linh?.[id];
       const phu = `${vaiCua(n)}, ${canh(n)}`;
-      if (o === 'song') { el.append(theGoi(id, n, phu)); continue; }
+      if (o === 'song') { el.append(theGoi(id, n, phu, S.CHAN_LINH.canh)); continue; }
       const gia = S.giaTruyLinh(n.canhGioi);
       el.append(o === undefined ? kit.card({
         title: n.ten, subtitle: phu, text: `${lucMat(n)}. Chưa rõ chân linh ở đâu.`,
-        buttons: [{ text: `Truy chân linh (${so(gia)})`, disabled: khoa || nv.linhThach < gia, onClick: () => lam('truy_linh', { id }) }],
+        buttons: [nut(`Truy chân linh (${so(gia)})`, vuong(S.CHAN_LINH.canh, gia), '', () => lam('truy_linh', { id }))],
       }) : kit.card({
         title: n.ten, subtitle: phu, variant: 'gold', text: `${lucMat(n)}. Bị ${DIEN[o][0]} (${CANH_GIOI[DIEN[o][1]].ten}) giữ dưới Địa Phủ.`,
-        buttons: [{ text: nv.thuongThe >= 2 ? 'Thương thế còn nặng' : 'Xuống Địa Phủ đòi', kind: 'primary', disabled: khoa || nv.thuongThe >= 2, onClick: () => lam('xuong_dia_phu', { id }) }],
+        buttons: [nut('Xuống Địa Phủ đòi', vuong(S.CHAN_LINH.canh) || (nv.thuongThe >= 2 ? 'Thương thế còn nặng' : ''), 'primary', () => lam('xuong_dia_phu', { id }))],
       }));
     }
 
     el.append(kit.section({ title: 'Đệ tử' }));
+    if (!du) el.append(kit.text({ text: `Gọi đệ tử về thì cần tới ${CANH_GIOI[S.TRUONG_HA.canh].ten}.`, variant: 'hint', block: true }));
     if (!deTu.length) el.append(kit.empty('Chưa có đệ tử nào của ngươi nằm lại trên sông.'));
-    for (const [id, n] of deTu) el.append(theGoi(id, n, canh(n)));
+    for (const [id, n] of deTu) el.append(theGoi(id, n, canh(n), S.TRUONG_HA.canh));
     el.append(kit.text({ text: 'Kéo cùng một người từ sông về lần nữa thì thọ nguyên phải trả gấp đôi. Đánh thắng ở Địa Phủ thì không mất gì.', variant: 'hint', block: true }));
   });
 }

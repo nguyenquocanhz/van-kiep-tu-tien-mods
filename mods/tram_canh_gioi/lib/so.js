@@ -155,7 +155,7 @@ export const namBoi = (thoNguyen) => Math.max(1, Math.min(NEN.namMax, Math.round
 export const giaDa = (cg, k) => Math.max(NEN.da[k].gia, Math.round(NEN.da[k].ban * giaDan(cg, 'tho')));
 
 // Truy chân linh người thân: ở lại Trường Hà (kéo về bằng thọ nguyên) hoặc bị một điện Địa Phủ giữ (đòi người hay ký khế ước)
-export const CHAN_LINH = { gia: 0.3, song: 0.5, canhTo: 2, dien: 3, haoCam: 80 }; // canhTo: cảnh giới của người mất trước đầu kiếp (game chỉ nhớ tên); dien: rút trong mấy điện cao nhất ngươi đánh nổi
+export const CHAN_LINH = { canh: 1, gia: 0.3, song: 0.5, canhTo: 2, dien: 3, haoCam: 80 }; // canhTo: cảnh giới của người mất trước đầu kiếp (game chỉ nhớ tên); dien: rút trong mấy điện cao nhất ngươi đánh nổi
 export const giaTruyLinh = (cg) => Math.round(CHAN_LINH.gia * giaDan(Math.max(1, cg), 'tho'));
 export const KHE_UOC = { tinh: 10, moiCanh: 5, nam: 30, phanTho: 0.05 };
 export const giaKhe = (canhNguoi, thoNguyen) => ({ tinh: KHE_UOC.tinh + KHE_UOC.moiCanh * canhNguoi, nam: Math.max(KHE_UOC.nam, Math.round(thoNguyen * KHE_UOC.phanTho)) });

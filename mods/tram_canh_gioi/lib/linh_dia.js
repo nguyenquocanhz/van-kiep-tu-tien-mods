@@ -94,13 +94,13 @@ export function giaoDienLinhDia(tt, mod) {
         title: day ? `Trận bậc ${bac}/${S.TU_LINH.toiDa}` : 'Nơi ngươi đang đứng', variant: day ? 'gold' : 'plain',
         text: day ? `${t.noi}, linh khí ${chuKhi(t.khi).toLowerCase()}. Đột phá tại đây +${pt(S.themTuLinh(bac, t.khi))}.` : `Chưa có trận.${t ? ` Trận bậc ${t.bac} của ngươi ở ${t.noi} sẽ tan nếu bày trận mới ở đây.` : ''}`,
         mount: (o) => { if (!het) o.append(kit.row({ label: `Lên bậc ${bac + 1}`, value: `${so(gia.tien)} linh thạch${gia.tinh ? `, ${gia.tinh} Linh Tinh` : ''}` })); },
-        buttons: het ? [] : [{ text: nv.canhGioi < 1 ? 'Cần Luyện Khí' : thieu ? 'Không đủ vật liệu' : day ? 'Nâng trận' : 'Bày trận', kind: 'primary', disabled: ban || thieu || nv.canhGioi < 1, onClick: () => lam('bay_tran') }],
+        buttons: het ? [] : [{ text: nv.canhGioi < 1 ? 'Cần Luyện Khí' : ban ? 'Đang dở việc khác' : thieu ? 'Không đủ vật liệu' : day ? 'Nâng trận' : 'Bày trận', kind: 'primary', disabled: ban || thieu || nv.canhGioi < 1, onClick: () => lam('bay_tran') }],
       }));
       if (t && !day) el.append(kit.actionBar({ buttons: [{ text: `Về trận ở ${t.noi}`, disabled: ban, onClick: () => tt.game.travelTo(t.slot) }] }));
 
       el.append(kit.section({ title: 'Linh địa quanh đây' }));
       const giaDo = Math.round(S.TU_LINH.giaDo * S.giaDan(nv.canhGioi, 'tho'));
-      el.append(kit.actionBar({ buttons: [{ text: `Dò linh khí (${so(giaDo)})`, disabled: ban || nv.linhThach < giaDo || nv.canhGioi < 1, onClick: () => lam('do_linh') }] }));
+      el.append(kit.actionBar({ buttons: [{ text: nv.canhGioi < 1 ? 'Cần Luyện Khí' : ban ? 'Đang dở việc khác' : nv.linhThach < giaDo ? 'Không đủ linh thạch' : `Dò linh khí (${so(giaDo)})`, disabled: ban || nv.linhThach < giaDo || nv.canhGioi < 1, onClick: () => lam('do_linh') }] }));
       if (!d.linhDia?.length) el.append(kit.empty('Chưa dò lần nào.'));
       for (const x of d.linhDia ?? []) {
         const o = x.slot === run.viTri;

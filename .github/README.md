@@ -1,0 +1,32 @@
+# Mod Vạn Kiếp Tu Tiên
+
+| Thư mục | Mod | Bản |
+| --- | --- | --- |
+| `mods/tram_canh_gioi` | Trăm Cảnh Giới | 2.7.1 |
+| `mods/tang_phuc` | Tăng Phúc | 1.1.0 |
+| `mods/tro_ly_tu_tien` | Trợ Lý Tu Tiên | 1.4.0 |
+| `mods/gia_toc` | Gia Tộc Sản Nghiệp | 1.0.0 |
+
+`apk/` là mã nguồn app Android mở trang game và nhúng sẵn các mod trên.
+
+## Nhánh
+
+`main` luôn là bản mới nhất. Mỗi bản cập nhật có một nhánh riêng, đặt tên theo phiên bản Trăm Cảnh Giới.
+
+| Nhánh | APK | Nội dung chính |
+| --- | --- | --- |
+| `v2.7.1` | 1.7.1 | Truy chân linh người thân từ Luyện Khí, nút khóa ghi rõ lý do |
+| `v2.7.0` | 1.7 | Truy chân linh, đòi người và ký khế ước ở Địa Phủ, Tụ Linh Trận |
+| `v2.6.0` | 1.6 | Đạo Cơ Thạch nâng phẩm nền tảng |
+| `v2.5.0` | 1.5 | Truy tra kẻ thù, gọi đệ tử về từ Trường Hà; thêm mod Gia Tộc Sản Nghiệp |
+| `v2.4.0` | 1.4 | Pháp bảo nuôi cấp, linh thú |
+| `v2.3.0` | 1.3 | Thiên kiếp nhiều đợt, nới bình cảnh, Đốn Ngộ Đan, Nhiên Thọ Đan, bậc Đan Thần |
+| `v2.0.1` | 1.1, 1.2 | Trăm cảnh giới, các giới và thủ lĩnh; thêm Tăng Phúc, Trợ Lý Tu Tiên |
+
+## Cài mod
+
+Nén thư mục của mod thành `.zip` rồi nạp trong màn Mods của game.
+
+## Dựng APK
+
+Cần PowerShell 7, JDK và Android SDK 35, rồi chạy `pwsh apk\dung.ps1`. Lần đầu script tự tạo khóa ký trong `apk/khoa/`. Thư mục này không có trong repo; mất khóa thì bản sau không cài đè lên bản cũ được.

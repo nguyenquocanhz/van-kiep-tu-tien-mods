@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ten_app">Vạn Kiếp Tu Tiên (web)</string>
+  <string name="nap_sao_luu">Nạp bản sao lưu kiếp</string>
+  <color name="giay">#EFE8D4</color>
+  <color name="son">#8C1C1C</color>
+  <style name="Khung" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/giay</item>
+    <item name="android:statusBarColor">@color/giay</item>
+    <item name="android:navigationBarColor">@color/giay</item>
+    <item name="android:colorAccent">@color/son</item>
+  </style>
+</resources>
