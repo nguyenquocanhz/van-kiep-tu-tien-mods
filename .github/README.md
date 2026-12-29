@@ -5,16 +5,17 @@
 | `mods/tram_canh_gioi` | Trăm Cảnh Giới | 2.7.1 |
 | `mods/tang_phuc` | Tăng Phúc | 1.1.0 |
 | `mods/tro_ly_tu_tien` | Trợ Lý Tu Tiên | 1.4.0 |
-| `mods/gia_toc` | Gia Tộc Sản Nghiệp | 1.0.0 |
+| `mods/gia_toc` | Gia Tộc Sản Nghiệp | 1.1.0 |
 
 `apk/` là mã nguồn app Android mở trang game và nhúng sẵn các mod trên.
 
 ## Nhánh
 
-`main` luôn là bản mới nhất. Mỗi bản cập nhật có một nhánh riêng, đặt tên theo phiên bản Trăm Cảnh Giới.
+`main` luôn là bản mới nhất. Mỗi bản cập nhật có một nhánh riêng, đặt tên theo phiên bản Trăm Cảnh Giới; bản chỉ đổi mod khác thì đặt theo mod đó. File APK nằm ở mục Releases.
 
 | Nhánh | APK | Nội dung chính |
 | --- | --- | --- |
+| `gia-toc-v1.1.0` | 1.8 | Bảng Tặng Quà: gửi từ xa, tặng cả nhà, không giới hạn số lần mỗi năm |
 | `v2.7.1` | 1.7.1 | Truy chân linh người thân từ Luyện Khí, nút khóa ghi rõ lý do |
 | `v2.7.0` | 1.7 | Truy chân linh, đòi người và ký khế ước ở Địa Phủ, Tụ Linh Trận |
 | `v2.6.0` | 1.6 | Đạo Cơ Thạch nâng phẩm nền tảng |
