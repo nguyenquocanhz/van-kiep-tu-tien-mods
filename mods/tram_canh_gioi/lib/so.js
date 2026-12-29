@@ -130,3 +130,10 @@ export const LINH_THU = {
   an: 5, giaAn: 0.1, mua: 3, suc: 0.55, mach: 0.1, machMax: 5,
 };
 export const giaMach = (mach) => 5 * (mach + 1) ** 2; // Linh Tinh để khai một bậc huyết mạch
+
+// Truy tra kẻ thù: giá theo cảnh giới kẻ bị tìm, tin dùng được `nam` năm
+export const TRUY_TRA = { gia: 0.5, nam: 5 };
+export const giaTruyTra = (cg) => Math.round(TRUY_TRA.gia * giaDan(cg, 'tho'));
+// Trường Hà Thời Gian: gọi đệ tử đã chết về. Mỗi lần gọi lại cùng một người thì thọ nguyên phải trả gấp đôi.
+export const TRUONG_HA = { canh: GOC, tho: 0.05, tien: 3, giu: 20, tuoi: 0.5 };
+export const giaTruongHa = (cg, canhDe, thoNguyen, lan) => ({ tho: Math.max(1, Math.round(TRUONG_HA.tho * thoNguyen * 2 ** lan)), tien: Math.round(TRUONG_HA.tien * giaDan(Math.min(cg, canhDe), 'tho')) });

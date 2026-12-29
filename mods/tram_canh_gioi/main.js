@@ -1,6 +1,7 @@
 // Trăm Cảnh Giới. Số cân bằng ở lib/so.js, sự kiện ở content/.
 import { themCanhGioi } from './lib/canh_gioi.js';
 import { themNoiDung, muonTranh } from './lib/noi_dung.js';
+import { ganAnh } from './lib/anh.js';
 import { themKhu } from './lib/khu.js';
 import { dangKyDuong } from './lib/duong.js';
 import { dangKyLuat, ngheThangNghe } from './lib/luat.js';
@@ -10,6 +11,7 @@ import { dangKyDanThan, ngheMeDan } from './lib/dan_than.js';
 import { dangKyPhapBao, giaoDienPhapBao } from './lib/phap_bao.js';
 import { dangKyLinhThu, giaoDienLinhThu } from './lib/linh_thu.js';
 import { dangKyBinhCanh, giaoDienBinhCanh } from './lib/binh_canh.js';
+import { dangKyNhanQua, giaoDienNhanQua } from './lib/nhan_qua.js';
 
 (window.tuTienMods ??= []).push({
   id: 'tram_canh_gioi',
@@ -17,6 +19,7 @@ import { dangKyBinhCanh, giaoDienBinhCanh } from './lib/binh_canh.js';
   boot(tt, mod) {
     themCanhGioi(tt, mod); // trước hết: đan và quái cần cảnh giới đã có
     themNoiDung(tt, mod);
+    ganAnh(tt);
     themKhu(tt, mod);
     dangKyLuat(tt, mod);
     dangKyDuong(tt, mod);
@@ -25,6 +28,7 @@ import { dangKyBinhCanh, giaoDienBinhCanh } from './lib/binh_canh.js';
     dangKyDanThan(tt, mod);
     dangKyPhapBao(tt, mod);
     dangKyLinhThu(tt, mod);
+    dangKyNhanQua(tt, mod);
   },
   ready(tt, mod) {
     muonTranh(tt);
@@ -35,5 +39,6 @@ import { dangKyBinhCanh, giaoDienBinhCanh } from './lib/binh_canh.js';
     ngheMeDan(tt, mod);
     giaoDienPhapBao(tt, mod);
     giaoDienLinhThu(tt, mod);
+    giaoDienNhanQua(tt, mod);
   },
 });

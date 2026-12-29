@@ -1,0 +1,11 @@
+id: gia_toc
+name: Gia Tộc Sản Nghiệp
+version: 1.0.0
+api_version: 1
+devices: [desktop, mobile]
+description: |
+  Tự khai tộc rồi gây dựng sản nghiệp: ba mỏ khoáng sản, Dược Viên, Đan Dược Phô, Thương Đội.
+  Sản nghiệp sinh lời theo năm tháng, thuê quản sự trông coi, gửi đan trong túi cho cửa hàng bán hộ, xử lý sự cố trong tộc.
+  Chạy riêng được; bật cùng Trăm Cảnh Giới thì sản nghiệp lớn theo cả trăm cảnh giới. Mở bằng nút "Mod".
+
+script: main.js
