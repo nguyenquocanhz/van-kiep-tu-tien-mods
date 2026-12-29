@@ -1,0 +1,23 @@
+# Xuống Địa Phủ đòi người thân: chỉ mở từ bảng Trường Hà Thời Gian (lib/nhan_qua.js), biến do mod truyền vào.
+- id: ev.tram_canh_gioi_doi_nguoi
+  kind: event
+  weight: 0
+  name: Quỷ Môn Quan
+  # khai cho bộ kiểm của game; giá trị thật do bảng Trường Hà truyền vào lúc mở
+  vars:
+    dich: { from: enemy, by_player: true, realm: [0, 0], by_terrain: false }
+    lc_nguoi: { from: enemy, by_player: true, realm: [0, 0], by_terrain: false }
+    lc_tinh: { from: enemy, by_player: true, realm: [0, 0], by_terrain: false }
+    lc_nam: { from: enemy, by_player: true, realm: [0, 0], by_terrain: false }
+  text: >
+    Hai ngọn đèn xanh dẫn ngươi tới trước án thư. {lc_nguoi} đứng sau lưng {dich}, cổ tay buộc sợi xích giấy. Phán quan đẩy ra một tờ khế ước: nộp {lc_tinh} Linh Tinh trong {lc_nam} năm thì dắt người về trước, quá hạn âm sai sẽ tới bắt lại.
+  choices:
+    - text: Đòi người, đánh với {dich}
+      effects:
+        - { combat: "{dich}", enemy_rank: boss }
+        - { tram_canh_gioi_don_ve: danh, if: won }
+    - text: Ký khế ước ({lc_tinh} Linh Tinh, {lc_nam} năm)
+      effects:
+        - tram_canh_gioi_don_ve: ky
+    - text: Quay về dương gian
+      effects: []

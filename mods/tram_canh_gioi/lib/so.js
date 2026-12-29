@@ -135,7 +135,7 @@ export const giaMach = (mach) => 5 * (mach + 1) ** 2; // Linh Tinh để khai m�
 export const TRUY_TRA = { gia: 0.5, nam: 5 };
 export const giaTruyTra = (cg) => Math.round(TRUY_TRA.gia * giaDan(cg, 'tho'));
 // Trường Hà Thời Gian: gọi đệ tử đã chết về. Mỗi lần gọi lại cùng một người thì thọ nguyên phải trả gấp đôi.
-export const TRUONG_HA = { canh: GOC, tho: 0.05, tien: 3, giu: 20, tuoi: 0.5 };
+export const TRUONG_HA = { canh: GOC, tho: 0.05, tien: 3, giu: 30, tuoi: 0.5 };
 export const giaTruongHa = (cg, canhDe, thoNguyen, lan) => ({ tho: Math.max(1, Math.round(TRUONG_HA.tho * thoNguyen * 2 ** lan)), tien: Math.round(TRUONG_HA.tien * giaDan(Math.min(cg, canhDe), 'tho')) });
 
 // Đạo Cơ Thạch: bồi dưỡng phẩm nền của cảnh giới đang ở, hoặc mang vào lúc đột phá để dễ ra phẩm cao.
@@ -153,3 +153,15 @@ export const idDa = (k) => `item.${ID}_da_${k}`;
 export const soDa = (cg) => Math.max(1, Math.min(NEN.toiDa, cg - 1)); // số viên cho một lần bồi dưỡng
 export const namBoi = (thoNguyen) => Math.max(1, Math.min(NEN.namMax, Math.round(thoNguyen * NEN.nam)));
 export const giaDa = (cg, k) => Math.max(NEN.da[k].gia, Math.round(NEN.da[k].ban * giaDan(cg, 'tho')));
+
+// Truy chân linh người thân: ở lại Trường Hà (kéo về bằng thọ nguyên) hoặc bị một điện Địa Phủ giữ (đòi người hay ký khế ước)
+export const CHAN_LINH = { gia: 0.3, song: 0.5, canhTo: 2, dien: 3, haoCam: 80 }; // canhTo: cảnh giới của người mất trước đầu kiếp (game chỉ nhớ tên); dien: rút trong mấy điện cao nhất ngươi đánh nổi
+export const giaTruyLinh = (cg) => Math.round(CHAN_LINH.gia * giaDan(Math.max(1, cg), 'tho'));
+export const KHE_UOC = { tinh: 10, moiCanh: 5, nam: 30, phanTho: 0.05 };
+export const giaKhe = (canhNguoi, thoNguyen) => ({ tinh: KHE_UOC.tinh + KHE_UOC.moiCanh * canhNguoi, nam: Math.max(KHE_UOC.nam, Math.round(thoNguyen * KHE_UOC.phanTho)) });
+
+// Linh địa và Tụ Linh Trận: mỗi bậc trận thêm `moiBac` tỉ lệ đột phá ở nơi linh khí đặc nhất (thang linh khí của game 0 tới 5), nơi loãng hơn thì giảm theo.
+export const TU_LINH = { moiBac: 0.04, toiDa: 5, khiMax: 5, giaDo: 0.1, hien: 6, tinhTu: 2 }; // tinhTu: từ bậc này lên bậc kế mới cần Linh Tinh
+export const themTuLinh = (bac, khi) => TU_LINH.moiBac * bac * Math.max(0, Math.min(1, khi / TU_LINH.khiMax));
+export const giaTuLinh = (cg, bac) => ({ tien: giaDan(cg, 'tho') * (bac + 1), tinh: Math.max(0, bac + 1 - TU_LINH.tinhTu) });
+export const tenKhi = (khi) => (khi >= 4.5 ? 'Đậm đặc' : khi >= 3 ? 'Dồi dào' : khi >= 1.5 ? 'Trung bình' : 'Loãng');

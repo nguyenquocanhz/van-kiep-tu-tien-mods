@@ -1,5 +1,6 @@
 // Các con đường mới: phi thăng qua từng giới, nhục thân, đạo lữ, Linh Tinh. Tiến độ nằm trong modData của kiếp.
 import * as S from './so.js';
+import { tuLinh } from './linh_dia.js';
 import { LINH_TINH, TINH_HUYET } from './noi_dung.js';
 import { KHU } from './khu.js';
 import { chanKiep, dotPhaKiep, loiVan } from './thien_kiep.js';
@@ -119,7 +120,7 @@ export function dangKyDuong(tt, mod) {
   mod.modify('breakthroughChance', ({ realm, value }) => {
     if (tt.phase !== 'ready') return value;
     const { run } = tt.state();
-    return Math.min(1, value + S.dotPhaThe(bacThe(run)) + dotPhaKiep(realm, run) + tamDac(realm, run));
+    return Math.min(1, value + S.dotPhaThe(bacThe(run)) + dotPhaKiep(realm, run) + tamDac(realm, run) + tuLinh(run));
   });
 
   // ---- Đạo lữ: chỉ dành cho người đã đủ tuổi theo luật tình duyên của game ----
