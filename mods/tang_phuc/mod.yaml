@@ -1,0 +1,11 @@
+id: tang_phuc
+name: Tăng Phúc
+version: 1.1.0
+api_version: 1
+devices: [desktop, mobile]
+description: |
+  Hoàn nguyên thọ nguyên, lưu mốc thọ nguyên vào localStorage, nhân tu vi x2 / x3, nhân sát thương x2 / x4 và nhân đôi hộ thuẫn (giáp) của người chơi.
+  Đưa kháng dược về 0 và thống kê đan dược đã dùng trong kiếp.
+  Mở bằng nút "Mod" ở góc dưới bên phải. Mod đổi luật nên game khóa Tỉ thí khi bật.
+
+script: main.js

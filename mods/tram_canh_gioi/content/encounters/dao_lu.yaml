@@ -1,0 +1,29 @@
+# Nguyệt Lão se duyên: gặp người, cùng du ngoạn cho đủ hảo cảm, rồi kết đạo lữ. Tuổi và luật sư môn theo game.
+- id: ev.tram_canh_gioi_nguyet_lao
+  kind: event
+  utility: true
+  group_key: spouse
+  name: Nguyệt Lão Từ
+  tags: { place: [town, city, capital] }
+  text: >
+    Miếu nhỏ dưới gốc cây cổ thụ, cành nào cũng buộc chỉ đỏ. Ông từ già ngồi gỡ một cuộn tơ rối, gỡ mãi chưa xong.
+  choices:
+    - text: Nhờ Nguyệt Lão giới thiệu một nữ tu
+      requires: { tram_canh_gioi_co_duyen: false }
+      effects:
+        - tram_canh_gioi_gap_duyen: nu
+    - text: Nhờ Nguyệt Lão giới thiệu một nam tu
+      requires: { tram_canh_gioi_co_duyen: false }
+      effects:
+        - tram_canh_gioi_gap_duyen: nam
+    - text: Cùng người ấy du ngoạn nửa năm
+      requires: { tram_canh_gioi_co_duyen: true }
+      effects:
+        - tram_canh_gioi_du_ngoan: true
+        - repeat_choices: true
+    - text: Ngỏ lời kết làm đạo lữ
+      requires: { tram_canh_gioi_co_duyen: true }
+      effects:
+        - tram_canh_gioi_ket_dao_lu: true
+    - text: Rời miếu
+      effects: []

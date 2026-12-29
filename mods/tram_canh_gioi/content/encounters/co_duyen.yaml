@@ -1,0 +1,131 @@
+# Cơ duyên, động phủ bỏ hoang và mỏ linh thạch. `tram_canh_gioi_tu_vi: 0.3` = 30% tu vi của tiểu cảnh giới đang đứng.
+- id: ev.tram_canh_gioi_dao_van
+  kind: event
+  name: Đạo vân trên vách đá
+  tags: { place: [wilderness, mountains_and_waters], nature: [fortuitous] }
+  weight: 2
+  limits: { cooldown_years: 8 }
+  text: >
+    Mưa rửa trôi lớp rêu, trên vách đá lộ ra mấy đường vân như có người lấy ngón tay vạch vào lúc đá còn mềm.
+  choices:
+    - text: Ngồi xuống tham ngộ
+      check: { tested_stat: comprehension, difficulty: "+2", by_player: true }
+      success:
+        - tram_canh_gioi_tu_vi: 0.3
+        - bottleneck_opportunity: 0.5
+        - log: Đường vân nối vào nhau thành một vòng, ngươi đứng dậy thấy chân nguyên dày thêm.
+      failure:
+        - tram_canh_gioi_tu_vi: 0.05
+        - log: Nhìn tới hoa mắt, chỉ nhớ được một nét.
+    - text: Chép lại rồi đi
+      effects:
+        - tram_canh_gioi_tu_vi: 0.05
+
+- id: ev.tram_canh_gioi_linh_tuyen
+  kind: event
+  name: Linh tuyền trong khe núi
+  tags: { place: [wilderness, mountains_and_waters], nature: [fortuitous] }
+  weight: 2
+  limits: { cooldown_years: 10 }
+  vars:
+    thu: { from: enemy, by_player: true, type: demon_beast, realm: [0, 0], by_terrain: false }
+  text: >
+    Khe núi có một vũng nước trong veo, hơi nước bốc lên mang mùi thuốc. {thu} nằm cạnh vũng nước, một mắt nhắm một mắt mở.
+  choices:
+    - text: Đánh {thu} giành linh tuyền
+      effects:
+        - combat: "{thu}"
+        - tram_canh_gioi_tu_vi: 0.25
+          if: won
+        - lifespan: 5
+          if: won
+    - text: Lẻn tới múc một ngụm
+      check: { tested_stat: agility, difficulty: "+2", by_player: true }
+      success:
+        - tram_canh_gioi_tu_vi: 0.12
+      failure:
+        - injury: 1
+        - log: "{thu} quật một cái, ngươi ôm vết thương chạy khỏi khe núi."
+    - text: Lui ra
+      effects: []
+
+- id: ev.tram_canh_gioi_dong_phu_hoang
+  kind: event
+  name: Động phủ bỏ hoang
+  tags: { place: [wilderness, mountains_and_waters, ruins, old_ruins], nature: [fortuitous] }
+  weight: 2
+  limits: { cooldown_years: 12 }
+  vars:
+    ke_giu: { from: enemy, by_player: true, realm: [0, 0], by_terrain: false }
+    dan: { from: item, type: pill, by_player: true, realm: [-1, 0] }
+  text: >
+    Cửa đá hé một khe, dây leo phủ kín tên động phủ. Bên trong bồ đoàn đã mục, lò đan còn nguyên trên giá, bụi dưới đất có dấu chân mới.
+  choices:
+    - text: Lục lò đan
+      check: { tested_stat: divine_sense, difficulty: "+2", by_player: true }
+      success:
+        - add_item: "{dan}"
+        - spirit_stones: { amount_tier: 1 }
+      failure:
+        - injury: 1
+        - log: Cấm chế còn sót trong lò nổ tung, ngươi trắng tay lui ra.
+    - text: Ngồi lên bồ đoàn cũ bế quan
+      effects:
+        - time: 1
+        - tram_canh_gioi_tu_vi: 0.2
+    - text: Lần theo dấu chân mới
+      effects:
+        - combat: "{ke_giu}"
+          enemy_rank: elite
+        - tram_canh_gioi_tu_vi: 0.2
+          if: won
+        - spirit_stones: { amount_tier: 2 }
+          if: won
+    - text: Khép cửa đá lại rồi đi
+      effects: []
+
+- id: ev.tram_canh_gioi_mo_linh_thach
+  kind: event
+  utility: true
+  group_key: exploration
+  name: Mỏ linh thạch hoang
+  tags: { place: [wilderness, mountains_and_waters, ore_vein] }
+  vars:
+    yeu: { from: enemy, by_player: true, type: demon_beast, realm: [0, 0], by_terrain: false }
+  text: >
+    Miệng hầm cũ chống bằng mấy thân gỗ đã nứt. Linh thạch lộ trên vách, đào bao nhiêu cũng còn, chỉ sợ hầm sập. Nơi linh khí càng dày, yêu vật rình tu vi của người đào càng nhiều.
+  choices:
+    - text: Đào một lần
+      effects:
+        - tram_canh_gioi_dao_mo: 1
+        - goto_scene: quai
+          if: { tram_canh_gioi_gap_quai: true }
+        - goto_scene: start
+          if: { tram_canh_gioi_gap_quai: false }
+    - text: Đào liền mười lần, có biến thì dừng
+      effects:
+        - tram_canh_gioi_dao_mo: 10
+        - goto_scene: quai
+          if: { tram_canh_gioi_gap_quai: true }
+        - goto_scene: start
+          if: { tram_canh_gioi_gap_quai: false }
+    - text: Rời mỏ
+      effects: []
+  scenes:
+    quai:
+      text: >
+        {yeu} chặn cửa hầm, mũi hít hít về phía đan điền của ngươi. Nó sống nhờ linh thạch trong mỏ, thắng được thì tu vi của nó là của ngươi.
+      choices:
+        - text: Đánh {yeu}
+          effects:
+            - combat: "{yeu}"
+            - tram_canh_gioi_ha_quai: true
+              if: won
+            - tram_canh_gioi_mat_tu_vi: true
+              if: { not: { node_flag: won } }
+        - text: Lách qua khe đá mà chạy
+          check: { tested_stat: agility, difficulty: "+2", by_player: true }
+          success:
+            - log: Ngươi lách ra khỏi hầm, {yeu} vồ hụt.
+          failure:
+            - tram_canh_gioi_mat_tu_vi: true

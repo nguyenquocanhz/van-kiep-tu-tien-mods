@@ -1,0 +1,12 @@
+id: tram_canh_gioi
+name: Trăm Cảnh Giới
+version: 2.0.1
+api_version: 1
+content_keys: en
+description: |
+  Nối thêm 94 cảnh giới sau Hóa Thần (tổng 100), chia theo Nhân Giới, Tiên Giới, Thần Giới, Chí Tôn Giới, Hỗn Độn Giới. Muốn sang giới mới phải lên Đài Phi Thăng.
+  Vào được Thập Vạn Đại Sơn, Địa Phủ với Thập Điện Diêm La, Thiên Đình và các giới trên; mỗi nơi có thủ lĩnh riêng.
+  Thêm con đường nhục thân 15 bậc tới Thành Thánh, Chứng Đạo; đạo lữ ở Nguyệt Lão Từ; Linh Tinh; công pháp, đan dược, nghề, di tích, động phủ hoang, mỏ linh thạch.
+  Mod đổi luật nên game khóa Tỉ thí khi bật. Gỡ mod thì nhân vật bị kéo về cảnh giới cao nhất còn lại.
+
+script: main.js

@@ -1,0 +1,16 @@
+# Chỉ theo dõi mod và mã nguồn APK; tài liệu, dữ liệu của bộ kit game không đưa lên
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/mods/
+!/apk/
+# Khóa ký APK và mật khẩu: không bao giờ đưa lên
+khoa/
+*.jks
+*.keystore
+matkhau*
+# Tệp dựng ra
+*.apk
+*.idsig
+*.zip

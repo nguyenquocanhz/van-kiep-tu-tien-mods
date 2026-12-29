@@ -1,0 +1,37 @@
+# Đài Phi Thăng: mở cửa giới kế tiếp. Chưa qua đài thì không xung kích được cảnh giới đầu của giới đó (lib/duong.js).
+- id: ev.tram_canh_gioi_dai_phi_thang
+  kind: event
+  utility: true
+  location: true
+  group_key: cultivation
+  name: Đài Phi Thăng
+  tags: { place: [mountains_and_waters, wilderness, abode, city, capital], realm: [5, 99] }
+  vars:
+    ke: { from: enemy, by_player: true, realm: [0, 0], by_terrain: false }
+  text: >
+    Thạch đài chín bậc dựng giữa mây, mặt đài mòn vẹt vì dấu chân người đi trước. Bên cạnh có tấm bia ghi tên các giới.
+  choices:
+    - text: Đốt hương khai đài, độ phi thăng kiếp
+      requires: { tram_canh_gioi_cho_phi_thang: true }
+      effects:
+        - combat: "{ke}"
+          enemy_rank: boss
+        - tram_canh_gioi_phi_thang: true
+          if: won
+        - bottleneck_opportunity: 1
+          if: won
+    - text: Đọc văn bia
+      effects:
+        - goto_scene: bia
+    - text: Xuống đài
+      effects: []
+  scenes:
+    bia:
+      text: >
+        Nhân Giới dừng ở Độ Kiếp. Tiên Giới từ Chân Tiên tới Đại La Kim Tiên. Thần Giới từ Chân Thần tới Chuẩn Chí Tôn.
+        Chí Tôn Giới có chín phẩm rồi viên mãn. Qua hết các giới ấy là Hỗn Độn Giới, nơi người ta không tu đạo nữa mà tự khai đạo.
+        Dòng cuối khắc nông hơn: tới cảnh giới cuối của một giới thì trở lại đây.
+      choices:
+        - text: Đọc xong
+          effects:
+            - goto_scene: start

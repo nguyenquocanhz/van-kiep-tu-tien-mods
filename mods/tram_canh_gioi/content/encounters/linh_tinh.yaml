@@ -1,0 +1,52 @@
+# Linh Tinh: đổi ở thành lớn, nhặt ở khoáng mạch, rơi từ quái Tiên Giới trở lên.
+- id: ev.tram_canh_gioi_linh_tinh_cac
+  kind: event
+  utility: true
+  group_key: trade
+  name: Linh Tinh Các
+  tags: { place: [city, capital] }
+  text: >
+    Chưởng quầy đặt lên bàn cân ngọc một viên tinh thể trong suốt, ánh sáng bên trong chảy như nước. Bảng giá treo sau lưng: một viên Linh Tinh, mười nghìn linh thạch.
+  choices:
+    - text: Mua một viên Linh Tinh (10.000 linh thạch)
+      requires: { spirit_stones: ">= 10000" }
+      effects:
+        - tram_canh_gioi_doi_tinh: 1
+        - repeat_choices: true
+    - text: Mua mười viên Linh Tinh (100.000 linh thạch)
+      requires: { spirit_stones: ">= 100000" }
+      effects:
+        - tram_canh_gioi_doi_tinh: 10
+        - repeat_choices: true
+    - text: Đổi một viên Linh Tinh lấy linh thạch
+      requires: { has_item: item.tram_canh_gioi_linh_tinh }
+      effects:
+        - tram_canh_gioi_doi_tinh: -1
+        - repeat_choices: true
+    - text: Đổi mười viên Linh Tinh lấy linh thạch
+      requires: { has_item: { id: item.tram_canh_gioi_linh_tinh, number: 10 } }
+      effects:
+        - tram_canh_gioi_doi_tinh: -10
+        - repeat_choices: true
+    - text: Cáo từ
+      effects: []
+
+- id: ev.tram_canh_gioi_tinh_mach
+  kind: event
+  name: Linh Tinh khoáng mạch
+  tags: { place: [wilderness, mountains_and_waters, ore_vein, spirit_vein], nature: [fortuitous] }
+  weight: 2
+  limits: { cooldown_years: 10 }
+  text: >
+    Vách núi nứt ra, bên trong lấp lánh như bầu trời đêm. Đó không phải linh thạch mà là Linh Tinh, chỉ có điều vách đá đang kêu răng rắc.
+  choices:
+    - text: Cạy thật nhanh trước khi vách sập
+      check: { tested_stat: agility, difficulty: "+2", by_player: true }
+      success:
+        - tram_canh_gioi_nhat_tinh: 5
+      failure:
+        - tram_canh_gioi_nhat_tinh: 1
+        - injury: 1
+    - text: Ngồi ngoài hấp thu linh khí tràn ra
+      effects:
+        - tram_canh_gioi_tu_vi: 0.1

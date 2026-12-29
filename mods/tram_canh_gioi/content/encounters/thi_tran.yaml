@@ -1,0 +1,53 @@
+# Người ở thị trấn: đan sư và truyền công luôn có mặt; tu sĩ mới dọn tới thì gặp ngẫu nhiên.
+- id: ev.tram_canh_gioi_dan_su
+  kind: event
+  utility: true
+  group_key: trade
+  name: Đan sư vân du
+  tags: { place: [village, town, city, capital] }
+  text: >
+    Lão đan sư trải chiếu bên đường, trước mặt là hai chiếc hồ lô. Lão bảo mỗi cảnh giới một hỏa hầu, đan của lão luyện đúng theo người mua.
+  choices:
+    - text: Mua một viên Diên Thọ Đan hợp cảnh giới
+      effects:
+        - tram_canh_gioi_mua_dan: tho
+        - repeat_choices: true
+    - text: Mua một viên Phá Cảnh Đan
+      requires: { realm: ">= 5" }
+      effects:
+        - tram_canh_gioi_mua_dan: pha
+        - repeat_choices: true
+    - text: Cáo từ
+      effects: []
+
+- id: ev.tram_canh_gioi_truyen_cong
+  kind: event
+  utility: true
+  group_key: cultivation
+  name: Truyền công lão nhân
+  tags: { place: [town, city, capital] }
+  text: >
+    Trong quán trà có một lão nhân chép kinh thuê. Cuốn trên tay lão mỏng dính, nhưng lật mãi không thấy trang cuối.
+  choices:
+    - text: Thỉnh một bản Vạn Cảnh Quy Nguyên Kinh (100 linh thạch)
+      requires: { spirit_stones: ">= 100" }
+      effects:
+        - tram_canh_gioi_mua_kinh: 100
+    - text: Uống trà rồi đi
+      effects: []
+
+- id: ev.tram_canh_gioi_nguoi_moi
+  kind: event
+  name: Người mới tới trấn
+  tags: { place: [village, town, city] }
+  weight: 3
+  limits: { cooldown_years: 5 }
+  text: >
+    Căn nhà bỏ không cuối phố có người vừa dọn vào. Người ấy đang treo biển trước cửa, thấy ngươi thì gật đầu chào.
+  choices:
+    - text: Sang hỏi thăm
+      effects:
+        - tram_canh_gioi_nguoi_moi: true
+        - time: 0.01
+    - text: Gật đầu chào lại rồi đi
+      effects: []

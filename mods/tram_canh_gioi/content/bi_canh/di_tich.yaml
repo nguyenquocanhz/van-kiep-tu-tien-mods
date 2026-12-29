@@ -1,0 +1,75 @@
+# Di tích ngẫu nhiên: cửa vào hiện ở nơi hoang dã, mỗi lần vào là một bản đồ mới; quái trong đó theo cảnh giới người vào.
+- id: ban_do.tram_canh_gioi_di_tich
+  name: Vạn Cổ Di Tích
+  landmass: { shape: continent }
+  biome_table: duoc_vien
+  has_lakes: true
+  rivers: 3
+  art_style: bc_van_duoc_vien
+
+- id: bc.khuon.tram_canh_gioi_di_tich
+  name: Vạn Cổ Di Tích
+  type: ev.tram_canh_gioi_di_tich
+  map: ban_do.tram_canh_gioi_di_tich
+  zone_count: [8, 12]
+  day_limit: 30
+  time_ratio: 1
+  zone_kinds: { herb_field: 2, lair: 3 }
+  exit: exit_gate
+  core: ev.tram_canh_gioi_di_tich_loi
+
+- id: ev.tram_canh_gioi_di_tich
+  kind: secret_realm
+  name: Vạn Cổ Di Tích
+  tags: { place: [wilderness, mountains_and_waters, ruins, old_ruins] }
+  weight: 2
+  limits: { cooldown_years: 15 }
+  text: >
+    Mặt đất sụt xuống, lộ ra một dãy cột đá chôn nghiêng. Giữa hai cột có màn sáng mỏng, bên kia là bầu trời khác.
+  choices:
+    - text: Bước qua màn sáng
+      effects:
+        - enter_secret_realm: { template: bc.khuon.tram_canh_gioi_di_tich }
+    - text: Ghi nhớ chỗ này rồi đi
+      effects: []
+
+- id: ev.tram_canh_gioi_di_tich_duoc
+  kind: event
+  weight: 0
+  name: Dược viên không chủ
+  tags: { place: [secret_realm], realm_zones: [herb_field], secret_realm: [tram_canh_gioi_di_tich] }
+  vars:
+    dan: { from: item, type: pill, by_player: true, realm: [-1, 0] }
+  text: >
+    Luống thuốc xếp thẳng hàng, chủ đã mất từ lâu mà cây vẫn mọc đúng chỗ. Trong chòi canh còn một bình {dan} niêm sáp.
+  choices:
+    - text: Lấy bình {dan}
+      effects:
+        - add_item: "{dan}"
+    - text: Ngồi giữa dược khí điều tức
+      effects:
+        - tram_canh_gioi_tu_vi: 0.08
+
+- id: ev.tram_canh_gioi_di_tich_loi
+  kind: event
+  weight: 0
+  name: Truyền thừa đài
+  tags: { place: [secret_realm] }
+  vars:
+    thu: { from: enemy, by_player: true, realm: [0, 0], by_terrain: false }
+  text: >
+    Đài đá giữa di tích còn sáng, chữ khắc trên mặt đài chảy như nước. {thu} đứng trước đài, quay đầu lại nhìn ngươi.
+  choices:
+    - text: Đánh {thu} giành truyền thừa
+      effects:
+        - combat: "{thu}"
+          enemy_rank: boss
+        - tram_canh_gioi_tu_vi: 0.6
+          if: won
+        - bottleneck_opportunity: 1
+          if: won
+        - spirit_stones: { amount_tier: 3 }
+          if: won
+    - text: Lui ra
+      effects:
+        - realm_days: { days: 0, done: false }

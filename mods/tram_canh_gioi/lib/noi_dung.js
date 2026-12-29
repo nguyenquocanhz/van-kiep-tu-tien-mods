@@ -1,0 +1,99 @@
+// Nội dung sinh bằng code: quái, đan theo từng cảnh giới và công pháp. Quái và vật chép từ mục gốc rồi đổi số, nên luôn đúng dạng của game.
+import * as S from './so.js';
+import { KHU, idThuLinh } from './khu.js';
+
+export const CONG_PHAP_ID = `item.${S.ID}_van_canh_kinh`;
+export const danTho = (cg) => `item.${S.ID}_dan_tho_${cg}`;
+export const danPha = (cg) => `item.${S.ID}_dan_pha_${cg}`;
+
+const YEU = ['enemy.thuong_nguyet_lang', 'enemy.thai_nhac_hung', 'enemy.van_doc_hat', 'enemy.han_thien_bang', 'enemy.huyen_lan_xa_quan', 'enemy.tung_phong_ho_ton'];
+const TU = ['enemy.ly_hoa_chan_quan', 'enemy.kinh_loi_chan_quan', 'enemy.canh_kim_chan_quan', 'enemy.at_moc_chan_quan', 'enemy.ton_phong_chan_quan', 'enemy.hau_tho_chan_quan'];
+export const LINH_TINH = `item.${S.ID}_linh_tinh`;
+export const TINH_HUYET = `item.${S.ID}_yeu_vuong_tinh_huyet`;
+export const CONG_PHAP_GOC = 'item.dan_khi_quyet';
+/** id quái mới → id quái gốc, để mượn tranh. */
+export const TRANH = new Map();
+
+const pham = (cg) => Math.min(7, cg + 2);
+
+export function themNoiDung(tt, mod) {
+  const lay = (id) => { const x = mod.original(id); if (!x) throw new Error(`Game không còn mục ${id}`); return x; };
+  const cacCanh = tt.core['kernel/realms'].CANH_GIOI;
+  const quai = [];
+  const vat = [];
+
+  for (let cg = S.GOC + 1; cg < S.TONG; cg++) {
+    const ten = cacCanh[cg].ten;
+    const { hieu } = S.gioiCua(cg);
+    for (const [loai, ds] of [['yeu', YEU], ['tu', TU]]) {
+      for (let j = 0; j < 2; j++) {
+        const gocId = ds[(cg * 2 + j) % ds.length];
+        const g = lay(gocId);
+        const id = `enemy.${S.ID}_${loai}_${cg}_${j}`;
+        TRANH.set(id, gocId);
+        quai.push({
+          ...g, id, name: hieu ? `${hieu} ${g.name}` : `${ten} · ${g.name}`, realm: cg,
+          drops: [
+            ...g.drops.map((r) => (typeof r.spirit_stones === 'number' ? { ...r, spirit_stones: Math.round(r.spirit_stones * S.heTien(cg)) } : r)),
+            { add_item: danTho(cg), if: { random: 0.08 } },
+            ...(hieu ? [{ add_item: LINH_TINH, if: { random: S.LINH_TINH.tiLeRoi } }] : []),
+            ...(cg + 1 < S.TONG ? [{ add_item: danPha(cg), if: { random: 0.15 } }] : []),
+          ],
+        });
+      }
+    }
+  }
+
+  for (let cg = 0; cg < S.TONG; cg++) {
+    const ten = cacCanh[cg].ten;
+    const nam = S.namDanTho(cacCanh[cg].thoNguyen);
+    vat.push({
+      id: danTho(cg), name: `${ten} Diên Thọ Đan`, type: 'pill', grade_level: pham(cg), realm: cg, price: S.giaDan(cg, 'tho'),
+      description: `Đan luyện theo hỏa hầu ${ten}, một viên kéo thêm ${nam.toLocaleString('vi-VN')} năm thọ nguyên. Uống nhiều thì nhạt dần.`,
+      use: [{ lifespan: nam }],
+    });
+    if (cg >= S.GOC && cg + 1 < S.TONG) vat.push({
+      id: danPha(cg), name: `${cacCanh[cg + 1].ten} Phá Cảnh Đan`, type: 'pill', grade_level: 7, realm: cg, price: S.giaDan(cg, 'pha'),
+      description: `Dùng lúc xung kích ${cacCanh[cg + 1].ten}, đan khí nâng đỡ chân nguyên qua cửa ải.`,
+      breakthrough: { realm: cg + 1, rate: S.DOT_PHA_DAN },
+    });
+  }
+
+  vat.push({
+    ...lay(CONG_PHAP_GOC), tag: [], id: CONG_PHAP_ID, name: 'Vạn Cảnh Quy Nguyên Kinh', price: 100,
+    description: 'Kinh văn không có trang cuối. Đặt trên kinh mạch, tu vi nhận được tăng 5% cho mỗi cảnh giới đã qua, cộng dồn tới tận cảnh giới thứ một trăm.',
+  });
+
+  vat.push({
+    id: LINH_TINH, name: 'Linh Tinh', type: 'material', grade_level: 7, realm: S.GOC, price: S.LINH_TINH.gia, tag: ['treasure_digging_only', 'realm_only'],
+    description: 'Linh khí ép tới kết tinh, một viên bằng cả rương linh thạch. Luyện hóa thì tu vi tăng, mang tới Linh Tinh Các thì đổi được linh thạch.',
+    use: [{ [`${S.ID}_tu_vi`]: S.LINH_TINH.tuVi }],
+  }, {
+    id: TINH_HUYET, name: 'Yêu Vương Tinh Huyết', type: 'material', grade_level: 6, realm: 1, price: 800, tag: ['treasure_digging_only', 'realm_only'],
+    description: 'Máu tim của yêu vương trong Thập Vạn Đại Sơn, đựng trong bình ngọc vẫn sôi. Người luyện nhục thân bôi lên mình, một bình bằng mấy năm khổ luyện.',
+    use: [{ [`${S.ID}_hoa_hau`]: 5 }],
+  });
+
+  // Thủ lĩnh có tên: cảnh giới cố định, thẻ treasure_digging_only giữ họ khỏi các lượt rút quái ngẫu nhiên
+  for (const khu of KHU) {
+    khu.thuLinh?.forEach(([ten, cg, gocId, moTa], i) => {
+      const { overlord: _o, pack: _p, minor_stage: _m, ...g } = lay(`enemy.${gocId}`);
+      const id = idThuLinh(khu.id, i);
+      TRANH.set(id, `enemy.${gocId}`);
+      quai.push({
+        ...g, id, name: ten, realm: cg, description: moTa, enemy_rank: 'boss', tag: [...new Set([].concat(g.tag ?? [], 'treasure_digging_only'))],
+        drops: [{ spirit_stones: Math.round(4500 * S.heTien(cg) * Math.min(1, (cg + 1) / 6) ** 2) }, { add_item: danTho(cg) }],
+      });
+    });
+  }
+
+  mod.addContent({ [`enemies/${S.ID}.yaml`]: quai, [`items/${S.ID}.yaml`]: vat });
+}
+
+/** Mượn tranh quái gốc cho quái chép ra. */
+export function muonTranh(tt) {
+  for (const [id, goc] of TRANH) {
+    const url = tt.assets?.get('enemy', goc);
+    if (url) tt.assets.set('enemy', id, url);
+  }
+}

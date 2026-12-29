@@ -1,0 +1,78 @@
+// Mọi con số cân bằng của mod nằm ở đây. k = số cảnh giới tính từ Hóa Thần (Hóa Thần k = 0, cảnh giới thứ 100 k = 94).
+export const ID = 'tram_canh_gioi';
+export const GOC = 5; // Hóa Thần
+export const TONG = 100;
+
+/** Tỉ lệ bậc so với Hóa Thần; mọi đường cong lũy thừa đều dựa vào đây. */
+export const bac = (cg) => (cg + 1) / (GOC + 1);
+const luy = (cg, mu) => (cg <= GOC ? 1 : bac(cg) ** mu);
+
+export const TU_VI_TANG = 1.06; // tu vi cần: nhân chừng này mỗi cảnh giới
+export const CONG_PHAP = 1.05; // công pháp của mod: +5% tu vi mỗi cảnh giới, cộng dồn lũy thừa
+export const heThoNguyen = (cg) => luy(cg, 1.8);
+export const heTien = (cg) => luy(cg, 1.5); // linh thạch rơi, giá đan, sản lượng mỏ
+export const heLinhLuc = (cg) => luy(cg, 0.5);
+export const heDiDuong = (cg) => luy(cg, 0.7);
+export const heTuVi = (cg) => (cg <= GOC ? 1 : TU_VI_TANG ** (cg - GOC));
+export const heCongPhap = (cg) => CONG_PHAP ** cg;
+/** Tỉ lệ đột phá gốc: 45% ở cảnh giới đầu, giảm dần còn 25%. */
+export const tiLeDotPha = (cg) => 0.25 + 0.2 * (1 - (cg - GOC - 1) / (TONG - GOC - 2));
+export const DOT_PHA_DAN = 0.15;
+
+const tron = (x) => { const m = 10 ** Math.max(0, Math.floor(Math.log10(x)) - 1); return Math.round(x / m) * m; };
+export const namDanTho = (thoGoc) => Math.max(3, tron(thoGoc * 0.05));
+export const giaDan = (cg, loai) => tron((cg <= GOC ? [20, 60, 250, 1000, 4000, 12000][cg] : 12000 * heTien(cg)) * (loai === 'pha' ? 1.5 : 1));
+
+// Thưởng nghề: mỗi bậc nghề đã đạt (cộng cả bốn nghề)
+export const NGHE_HE = 0.04; // khí huyết và linh lực
+export const NGHE_GIAP = 0.01; // hộ thể
+export const thuongNghe = (bacNghe, cg) => bacNghe * NGHE_HE * 1.01 ** cg;
+
+// Mỏ linh thạch, tính cho mỗi lần đào
+export const MO = { nam: 0.1, sap: 0.06, sanLuong: 0.5 };
+// Hạ được yêu vật trong mỏ: hút lại tu vi của nó nhân chừng này, kèm linh thạch (dao động ±10%)
+export const HA_QUAI = { tuVi: 10, linhThach: 100000 };
+export const tiLeQuai = (linhKhi) => Math.min(0.35, 0.03 + 0.03 * Math.max(0, linhKhi));
+
+// Thang cảnh giới. Bốn cảnh giới đầu còn ở Nhân Giới, mỗi giới sau mở bằng Đài Phi Thăng.
+const nhan = (ds, duoi) => ds.flatMap((t) => duoi.map((d) => `${t} ${d}`));
+const VI = ['Hạ Vị', 'Trung Vị', 'Thượng Vị'];
+const TRONG = ['Nhất Trọng', 'Nhị Trọng', 'Tam Trọng'];
+const PHAM = ['Nhất', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Lục', 'Thất', 'Bát', 'Cửu'];
+const THANG = [
+  { id: 'nhan', ten: 'Nhân Giới', canh: ['Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp'] },
+  { id: 'tien', ten: 'Tiên Giới', hieu: 'Tiên Linh', canh: nhan(['Chân Tiên', 'Thiên Tiên', 'Huyền Tiên', 'Kim Tiên', 'Thái Ất Kim Tiên', 'Đại La Kim Tiên'], VI) },
+  { id: 'than', ten: 'Thần Giới', hieu: 'Thần Huyết', canh: nhan(['Chân Thần', 'Thiên Thần', 'Thần Tướng', 'Thần Vương', 'Thần Hoàng', 'Thần Đế', 'Thần Tôn', 'Chuẩn Chí Tôn'], VI) },
+  { id: 'chi_ton', ten: 'Chí Tôn Giới', hieu: 'Chí Tôn', canh: [...PHAM.map((x) => `Chí Tôn ${x} Phẩm`), 'Chí Tôn Viên Mãn'] },
+  {
+    id: 'hon_don', ten: 'Hỗn Độn Giới', hieu: 'Hỗn Độn',
+    canh: [...nhan(['Ngộ Đạo', 'Minh Đạo', 'Lập Đạo', 'Hợp Đạo', 'Dung Đạo', 'Hóa Đạo', 'Chứng Đạo', 'Đạo Quân', 'Đạo Chủ', 'Đạo Tổ', 'Vĩnh Hằng', 'Siêu Thoát'], TRONG).map((x) => `Khai Đạo · ${x}`), 'Khai Đạo Viên Mãn', 'Hỗn Độn Chúa Tể'],
+  },
+];
+/** Tên 94 cảnh giới mới, theo thứ tự. */
+export const TEN = THANG.flatMap((g) => g.canh);
+/** Các giới kèm cảnh giới đầu (tu) và cuối (den). */
+export const GIOI = THANG.reduce((ds, g) => {
+  const tu = ds.length ? ds.at(-1).den + 1 : 0;
+  return [...ds, { id: g.id, ten: g.ten, hieu: g.hieu, tu, den: ds.length ? tu + g.canh.length - 1 : GOC + g.canh.length }];
+}, []);
+export const gioiCua = (cg) => GIOI.find((g) => cg <= g.den) ?? GIOI.at(-1);
+/** Giới sẽ mở khi đứng ở cảnh giới cuối của giới này; không phải cửa thì undefined. */
+export const gioiKe = (cg) => { const i = GIOI.findIndex((g) => g.den === cg); return i < 0 ? undefined : GIOI[i + 1]; };
+
+// Linh Tinh: một viên đổi ngang chừng này linh thạch, luyện hóa được phần tu vi này của tiểu cảnh giới
+export const LINH_TINH = { gia: 10000, tuVi: 0.02, tiLeRoi: 0.25 };
+
+// Đạo lữ
+export const DAO_LU = { haoCam: 60, duNgoan: 15, tuVi: 0.05, toiDa: 3 };
+
+// Con đường nhục thân: bậc và cảnh giới tối thiểu để luyện bậc đó
+export const THE = [
+  ['Luyện Bì', 0], ['Luyện Cân', 1], ['Luyện Cốt', 2], ['Hoán Huyết', 3], ['Luyện Tạng', 4], ['Kim Cang Thân', 5], ['Bất Diệt Thể', 7],
+  ['Tiên Thể', 10], ['Kim Tiên Thể', 19], ['Đại La Thể', 25], ['Thần Thể', 28], ['Thần Vương Thể', 37], ['Chí Tôn Thể', 52],
+  ['Nhục Thân Thành Thánh', 62], ['Nhục Thân Chứng Đạo', 80],
+];
+export const HOA_HAU = 10; // hỏa hầu cần cho một bậc
+export const TOI_THE = { hoaHau: 2, thuong: 0.08, gia: 0.5 }; // mỗi năm tôi thể: hỏa hầu, tỉ lệ bị thương nhẹ, phần giá Diên Thọ Đan
+export const HE_THE = { mau: 0.06, than: 0.05, phap: 0.02, giap: 0.008 }; // mỗi bậc
+export const dotPhaThe = (bac) => (bac >= THE.length ? 0.2 : bac >= THE.length - 1 ? 0.1 : 0);

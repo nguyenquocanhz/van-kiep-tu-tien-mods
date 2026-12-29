@@ -1,0 +1,26 @@
+# Con đường nhục thân: tích hỏa hầu, đủ thì độ kiếp để lên bậc. Bậc và chỉ số ở lib/so.js (THE, HE_THE).
+- id: ev.tram_canh_gioi_luyen_the_dai
+  kind: event
+  utility: true
+  group_key: cultivation
+  name: Luyện Thể Đài
+  tags: { place: [mountains_and_waters, wilderness, abode, sect, city, capital] }
+  vars:
+    kiep: { from: enemy, by_player: true, realm: [0, 0], by_terrain: false }
+  text: >
+    Vạc đồng lớn bằng gian nhà, dược dịch bên trong sôi quanh năm. Trên thành vạc khắc một câu: không mượn trời đất, lấy thân mình chứng đạo.
+  choices:
+    - text: Nhảy vào vạc tôi thể một năm
+      requires: { tram_canh_gioi_du_hoa_hau: false }
+      effects:
+        - tram_canh_gioi_toi_the: true
+        - repeat_choices: true
+    - text: Độ nhục thân kiếp
+      requires: { tram_canh_gioi_du_hoa_hau: true }
+      effects:
+        - combat: "{kiep}"
+          enemy_rank: elite
+        - tram_canh_gioi_len_the: true
+          if: won
+    - text: Rời đài
+      effects: []
