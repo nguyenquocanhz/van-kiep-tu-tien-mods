@@ -1,0 +1,31 @@
+id: tro_ly_tu_tien
+name: Trợ Lý Tu Tiên
+version: 1.4.0
+api_version: 1
+devices: [desktop, mobile]
+description: |
+  Gắn công pháp từ túi vào kinh mạch, ưu tiên sát thương và khí huyết, so sánh bộ đồ hợp linh căn, tự xếp tránh phản phệ, hướng dẫn đả thông, theo dõi bình cảnh và tâm chướng, tìm cơ duyên, theo dõi người nhà, xem gia phả, dự đoán tỉ lệ thành công, tìm đan tăng thọ và đan phương.
+  Mở bằng nút "Mod" ở góc dưới bên phải.
+
+options:
+  - key: tu_xep
+    label: Tự xếp lại kinh mạch khi có phản phệ
+    hint: Chỉ dời và xoay món đang đặt, không tháo món nào. Có nút hoàn tác.
+    type: bool
+    default: true
+  - key: ti_le_lua_chon
+    label: Hiện tỉ lệ dưới mỗi lựa chọn sự kiện
+    type: bool
+    default: true
+  - key: nhac_chuong
+    label: Nhắc khi tâm chướng vừa hiện
+    hint: Nhắc khoan dùng đan phá chướng để không mất phần ngộ.
+    type: bool
+    default: true
+  - key: theo_doi_nha
+    label: Báo tin người nhà
+    hint: Báo khi người nhà mất, trọng thương hoặc chờ hộ pháp đột phá.
+    type: bool
+    default: true
+
+script: main.js
