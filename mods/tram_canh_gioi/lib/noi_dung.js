@@ -2,6 +2,7 @@
 import * as S from './so.js';
 import { KHU, idThuLinh } from './khu.js';
 import { THU, idThu } from './linh_thu.js';
+import { vatDa } from './nen_tang.js';
 
 export const CONG_PHAP_ID = `item.${S.ID}_van_canh_kinh`;
 export const danTho = (cg) => `item.${S.ID}_dan_tho_${cg}`;
@@ -91,6 +92,8 @@ export function themNoiDung(tt, mod) {
     description: 'Máu tim của yêu vương trong Thập Vạn Đại Sơn, đựng trong bình ngọc vẫn sôi. Người luyện nhục thân bôi lên mình, một bình bằng mấy năm khổ luyện.',
     use: [{ [`${S.ID}_hoa_hau`]: 5 }],
   });
+
+  vat.push(...vatDa());
 
   // Đan luyện được: thẻ giữ chúng khỏi các lượt rút ngẫu nhiên, chỉ mua hoặc tự luyện
   const cam = ['treasure_digging_only', 'realm_only'];

@@ -137,3 +137,19 @@ export const giaTruyTra = (cg) => Math.round(TRUY_TRA.gia * giaDan(cg, 'tho'));
 // Trường Hà Thời Gian: gọi đệ tử đã chết về. Mỗi lần gọi lại cùng một người thì thọ nguyên phải trả gấp đôi.
 export const TRUONG_HA = { canh: GOC, tho: 0.05, tien: 3, giu: 20, tuoi: 0.5 };
 export const giaTruongHa = (cg, canhDe, thoNguyen, lan) => ({ tho: Math.max(1, Math.round(TRUONG_HA.tho * thoNguyen * 2 ** lan)), tien: Math.round(TRUONG_HA.tien * giaDan(Math.min(cg, canhDe), 'tho')) });
+
+// Đạo Cơ Thạch: bồi dưỡng phẩm nền của cảnh giới đang ở, hoặc mang vào lúc đột phá để dễ ra phẩm cao.
+// gia: giá gốc; ban: giá bán ở trấn so với một viên Diên Thọ Đan cùng cảnh giới; len: thêm chừng này cơ hội lên một bậc; bac: cộng thẳng bậc phẩm
+export const NEN = {
+  da: {
+    ha: { ten: 'Hạ phẩm Đạo Cơ Thạch', bacVat: 4, gia: 300, ban: 0.5, len: 0.15 },
+    trung: { ten: 'Trung phẩm Đạo Cơ Thạch', bacVat: 5, gia: 1500, ban: 3, len: 0.3 },
+    thuong: { ten: 'Thượng phẩm Đạo Cơ Thạch', bacVat: 7, gia: 8000, bac: 1 },
+  },
+  canh: 2, hop: 5, toiDa: 10, nam: 0.01, namMax: 40,
+  roi: { thuong: 0.04, tinh_anh: 0.12, boss: 0.3 }, loai: [['thuong', 0.05], ['trung', 0.3], ['ha', 1]], kem: 2, // kẻ địch kém quá `kem` cảnh giới thì không rơi
+};
+export const idDa = (k) => `item.${ID}_da_${k}`;
+export const soDa = (cg) => Math.max(1, Math.min(NEN.toiDa, cg - 1)); // số viên cho một lần bồi dưỡng
+export const namBoi = (thoNguyen) => Math.max(1, Math.min(NEN.namMax, Math.round(thoNguyen * NEN.nam)));
+export const giaDa = (cg, k) => Math.max(NEN.da[k].gia, Math.round(NEN.da[k].ban * giaDan(cg, 'tho')));

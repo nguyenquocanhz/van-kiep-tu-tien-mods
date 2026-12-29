@@ -36,6 +36,26 @@
     - text: Cáo từ
       effects: []
 
+- id: ev.tram_canh_gioi_ban_da
+  kind: event
+  utility: true
+  group_key: trade
+  name: Người bán đá
+  tags: { place: [town, city, capital] }
+  text: >
+    Người đàn ông cụt tay bày mấy viên đá xám trên tấm vải thô. Ông bảo đây là đạo cơ của người đã tọa hóa, càng là khách tu vi cao ông càng lấy đắt.
+  choices:
+    - text: Mua một viên Hạ phẩm Đạo Cơ Thạch
+      effects:
+        - tram_canh_gioi_mua_da: ha
+        - repeat_choices: true
+    - text: Mua một viên Trung phẩm Đạo Cơ Thạch
+      effects:
+        - tram_canh_gioi_mua_da: trung
+        - repeat_choices: true
+    - text: Cáo từ
+      effects: []
+
 - id: ev.tram_canh_gioi_truyen_cong
   kind: event
   utility: true
