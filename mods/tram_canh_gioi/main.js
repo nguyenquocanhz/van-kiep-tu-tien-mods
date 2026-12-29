@@ -7,6 +7,8 @@ import { dangKyLuat, ngheThangNghe } from './lib/luat.js';
 import { ngheSoDai } from './lib/so_gon.js';
 import { dangKyThienKiep, giaoDienThienKiep } from './lib/thien_kiep.js';
 import { dangKyDanThan, ngheMeDan } from './lib/dan_than.js';
+import { dangKyPhapBao, giaoDienPhapBao } from './lib/phap_bao.js';
+import { dangKyLinhThu, giaoDienLinhThu } from './lib/linh_thu.js';
 import { dangKyBinhCanh, giaoDienBinhCanh } from './lib/binh_canh.js';
 
 (window.tuTienMods ??= []).push({
@@ -21,6 +23,8 @@ import { dangKyBinhCanh, giaoDienBinhCanh } from './lib/binh_canh.js';
     dangKyThienKiep(tt, mod);
     dangKyBinhCanh(tt, mod);
     dangKyDanThan(tt, mod);
+    dangKyPhapBao(tt, mod);
+    dangKyLinhThu(tt, mod);
   },
   ready(tt, mod) {
     muonTranh(tt);
@@ -29,5 +33,7 @@ import { dangKyBinhCanh, giaoDienBinhCanh } from './lib/binh_canh.js';
     giaoDienThienKiep(tt, mod);
     giaoDienBinhCanh(tt, mod);
     ngheMeDan(tt, mod);
+    giaoDienPhapBao(tt, mod);
+    giaoDienLinhThu(tt, mod);
   },
 });

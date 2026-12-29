@@ -113,3 +113,20 @@ export const DAN_THAN = {
   hong: 0.5, thuong: 0.3, // tỉ lệ hỏng nhân; phần thành được đẩy lên Thượng phẩm
   chiSo: { than_thuc: 5, ngo_tinh: 5 }, tuVi: 0.5,
 };
+
+export const ID_LINH_TINH = 'item.tram_canh_gioi_linh_tinh';
+
+// Pháp bảo nuôi cấp: mỗi cảnh giới mở thêm `moiCanh` cấp; hệ số tăng theo căn bậc hai của cấp nên cấp cao không vọt.
+export const PHAP_BAO = { toiDa: 2, moiCanh: 3, he: 0.04, thuc: [10, 50, 150], thucHe: 0.1, gia: 0.3, mua: 2 };
+export const capBaoTran = (cg) => PHAP_BAO.moiCanh * (cg + 1);
+export const bacThuc = (cap) => PHAP_BAO.thuc.filter((x) => cap >= x).length; // số lần khí linh thức tỉnh
+export const heBao = (cap) => PHAP_BAO.he * Math.sqrt(cap) * (1 + PHAP_BAO.thucHe * bacThuc(cap));
+/** Giá lên từ cấp `cap`: linh thạch theo cảnh giới ứng với cấp, cấp tròn chục cần thêm Linh Tinh. */
+export const giaBao = (cap) => ({ tien: Math.round(PHAP_BAO.gia * giaDan(Math.min(TONG - 1, Math.floor(cap / PHAP_BAO.moiCanh)), 'tho')), tinh: (cap + 1) % 10 ? 0 : (cap + 1) / 10 });
+
+// Linh thú: tầng = cảnh giới × 4 + tiểu cảnh giới, không vượt chủ. Sức so với một đồng minh cùng cảnh giới.
+export const LINH_THU = {
+  can: 10, thang: 3, thangManh: 6, thangYeu: 1, duoi: 8, duoiHe: 3, // linh lực cần mỗi tầng; được mỗi trận thắng; kém chủ từ `duoi` tầng thì lớn nhanh gấp `duoiHe`
+  an: 5, giaAn: 0.1, mua: 3, suc: 0.55, mach: 0.1, machMax: 5,
+};
+export const giaMach = (mach) => 5 * (mach + 1) ** 2; // Linh Tinh để khai một bậc huyết mạch

@@ -4,6 +4,8 @@ import { LINH_TINH, TINH_HUYET } from './noi_dung.js';
 import { KHU } from './khu.js';
 import { chanKiep, dotPhaKiep, loiVan } from './thien_kiep.js';
 import { dongDanThan } from './dan_than.js';
+import { dongBao } from './phap_bao.js';
+import { dongThu } from './linh_thu.js';
 import { tamDac } from './binh_canh.js';
 
 const NGUOI_DUYEN = {
@@ -163,6 +165,6 @@ export function dangKyDuong(tt, mod) {
       { key: `${S.ID}_gioi`, label: 'Giới', value: S.gioiCua(run.nhanVat.canhGioi).ten },
       { key: `${S.ID}_the`, label: 'Nhục thân', value: `${t.bac ? S.THE[t.bac - 1][0] : 'Phàm thể'} (${t.bac}/${S.THE.length}${t.bac < S.THE.length ? `, hỏa hầu ${t.hoaHau}/${S.HOA_HAU}` : ''})` },
       ...(loiVan(run) ? [{ key: `${S.ID}_loi_van`, label: 'Lôi Văn', value: `${loiVan(run)} đạo` }] : []),
-      ...dongDanThan(run)];
+      ...dongDanThan(run), ...dongBao(run), ...dongThu(run, tt)];
   });
 }

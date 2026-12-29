@@ -1,6 +1,7 @@
 // Nội dung sinh bằng code: quái, đan theo từng cảnh giới và công pháp. Quái và vật chép từ mục gốc rồi đổi số, nên luôn đúng dạng của game.
 import * as S from './so.js';
 import { KHU, idThuLinh } from './khu.js';
+import { THU, idThu } from './linh_thu.js';
 
 export const CONG_PHAP_ID = `item.${S.ID}_van_canh_kinh`;
 export const danTho = (cg) => `item.${S.ID}_dan_tho_${cg}`;
@@ -8,7 +9,7 @@ export const danPha = (cg) => `item.${S.ID}_dan_pha_${cg}`;
 
 const YEU = ['enemy.thuong_nguyet_lang', 'enemy.thai_nhac_hung', 'enemy.van_doc_hat', 'enemy.han_thien_bang', 'enemy.huyen_lan_xa_quan', 'enemy.tung_phong_ho_ton'];
 const TU = ['enemy.ly_hoa_chan_quan', 'enemy.kinh_loi_chan_quan', 'enemy.canh_kim_chan_quan', 'enemy.at_moc_chan_quan', 'enemy.ton_phong_chan_quan', 'enemy.hau_tho_chan_quan'];
-export const LINH_TINH = `item.${S.ID}_linh_tinh`;
+export const LINH_TINH = S.ID_LINH_TINH;
 export const TINH_HUYET = `item.${S.ID}_yeu_vuong_tinh_huyet`;
 /** Đan có đan phương, bán ở chỗ Đan sư vân du. Khóa dùng cho hiệu ứng `_mua_dan`; `phuong` là giá đan phương. */
 export const DAN_PHUONG = {
@@ -113,6 +114,13 @@ export function themNoiDung(tt, mod) {
         drops: [{ spirit_stones: Math.round(4500 * S.heTien(cg) * Math.min(1, (cg + 1) / 6) ** 2) }, { add_item: danTho(cg) }],
       });
     });
+  }
+
+  // Khuôn của linh thú: chỉ để đứng về phe người chơi, cảnh giới thật do lib/linh_thu.js đặt lúc vào trận
+  for (const [k, x] of Object.entries(THU)) {
+    const { overlord: _o, pack: _p, minor_stage: _m, tribe: _t, familiar: _f, ...g } = lay(`enemy.${x.goc}`);
+    TRANH.set(idThu(k), `enemy.${x.goc}`);
+    quai.push({ ...g, id: idThu(k), name: x.ten, description: x.mo, element: x.he, skills: x.chieu, drops: [], tag: ['treasure_digging_only'] });
   }
 
   mod.addContent({ [`enemies/${S.ID}.yaml`]: quai, [`items/${S.ID}.yaml`]: vat, [`recipes/${S.ID}.yaml`]: phuong });

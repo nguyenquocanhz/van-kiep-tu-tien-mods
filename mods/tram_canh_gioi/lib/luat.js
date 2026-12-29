@@ -3,6 +3,7 @@ import * as S from './so.js';
 import { CONG_PHAP_ID, DAN_PHUONG, danTho, danPha, idDan, idPhuong } from './noi_dung.js';
 import { bacThe, soDaoLu } from './duong.js';
 import { loiVan } from './thien_kiep.js';
+import { bangBao, tuBao } from './phap_bao.js';
 
 const HO_TEN = ['Lục Trường An', 'Tô Vãn Tình', 'Hàn Mặc', 'Diệp Cô Vân', 'Bạch Chỉ Nhu', 'Trầm Phong', 'Cố Thanh Hà', 'Mộ Dung Tuyết', 'Tiêu Dật', 'Liễu Như Yên', 'Sở Hành', 'Ôn Tĩnh'];
 const NPC_TRAN = 25; // game cho mỗi mod tối đa 30 người còn sống
@@ -112,7 +113,7 @@ export function dangKyLuat(tt, mod) {
     const nv = ctx.run?.nhanVat;
     if (dangCong || !(n > 0) || !nv) return;
     const kinh = nv.kinhMach.manh.some((m) => goc(m.item) === CONG_PHAP_ID) ? S.heCongPhap(nv.canhGioi) : 1;
-    const them = kinh * (1 + S.DAO_LU.tuVi * Math.min(S.DAO_LU.toiDa, soDaoLu(ctx.run))) - 1;
+    const them = kinh * (1 + S.DAO_LU.tuVi * Math.min(S.DAO_LU.toiDa, soDaoLu(ctx.run))) * (1 + tuBao(ctx.run, 'tuVi')) - 1;
     if (!(them > 0)) return;
     dangCong = true;
     try { C['character/character'].addTuVi(ctx, n * them); } finally { dangCong = false; }
@@ -127,15 +128,15 @@ export function dangKyLuat(tt, mod) {
     const b = run ? bacNghe(run.nhanVat) : 0;
     const the = run ? bacThe(run) : 0;
     const van = 1 + (run ? loiVan(run) : 0) * S.KIEP.loiVan;
-    if (!b && !the && van === 1) return value;
-    const he = b ? 1 + S.thuongNghe(b, run.nhanVat.canhGioi) : 1;
     const tran = C['balance/combat'].HO_THE_MAX - 0.01;
-    return {
+    if (!b && !the && van === 1) return bangBao(run, value, tran);
+    const he = b ? 1 + S.thuongNghe(b, run.nhanVat.canhGioi) : 1;
+    return bangBao(run, {
       ...value, maxHp: Math.round(value.maxHp * he * van * (1 + the * S.HE_THE.mau)), spiritMax: Math.round(value.spiritMax * he), spiritPerTurn: Math.round(value.spiritPerTurn * he),
       spellPower: nhan(value.spellPower, van * (1 + the * S.HE_THE.phap)),
       ...(value.bodyPower === undefined ? {} : { bodyPower: nhan(value.bodyPower, van * (1 + the * S.HE_THE.than)) }),
       guard: Math.max(value.guard, Math.min(tran, value.guard + b * S.NGHE_GIAP + the * S.HE_THE.giap)),
-    };
+    }, tran);
   });
 
   // Mỗi bậc nghề chỉ thưởng tu vi và ngộ tính một lần trong kiếp

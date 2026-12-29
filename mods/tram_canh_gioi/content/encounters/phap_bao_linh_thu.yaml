@@ -1,0 +1,121 @@
+# Nơi có được pháp bảo và linh thú. Số ở lib/so.js; luật ở lib/phap_bao.js, lib/linh_thu.js.
+- id: ev.tram_canh_gioi_van_bao_lau
+  kind: event
+  utility: true
+  group_key: trade
+  keep_order: true
+  name: Vạn Bảo Lâu
+  tags: { place: [town, city, capital] }
+  text: >
+    Năm món pháp bảo đặt trên năm chiếc bàn trống, không khóa, không người canh. Chưởng quầy bảo món nào chịu theo thì mới nhấc lên được, còn tiền thì vẫn phải trả.
+  choices:
+    - text: Nhấc Trấn Nhạc Chung (khí huyết, hộ thể)
+      requires: { tram_canh_gioi_chua_co_bao: chung }
+      effects:
+        - tram_canh_gioi_mua_bao: chung
+        - repeat_choices: true
+    - text: Nhổ Ly Hỏa Kỳ (pháp lực)
+      requires: { tram_canh_gioi_chua_co_bao: ky }
+      effects:
+        - tram_canh_gioi_mua_bao: ky
+        - repeat_choices: true
+    - text: Cầm Phá Quân Ấn (quyền kình, khí huyết)
+      requires: { tram_canh_gioi_chua_co_bao: an }
+      effects:
+        - tram_canh_gioi_mua_bao: an
+        - repeat_choices: true
+    - text: Xách Tụ Nguyên Hồ (linh lực, tu vi)
+      requires: { tram_canh_gioi_chua_co_bao: ho }
+      effects:
+        - tram_canh_gioi_mua_bao: ho
+        - repeat_choices: true
+    - text: Soi Minh Tâm Kính (thân pháp, thần thức, sức linh thú)
+      requires: { tram_canh_gioi_chua_co_bao: kinh }
+      effects:
+        - tram_canh_gioi_mua_bao: kinh
+        - repeat_choices: true
+    - text: Rời lầu
+      effects: []
+
+- id: ev.tram_canh_gioi_linh_thu_vien
+  kind: event
+  utility: true
+  group_key: trade
+  keep_order: true
+  name: Linh Thú Viên
+  tags: { place: [town, city, capital] }
+  text: >
+    Vườn không có chuồng. Ông lão giữ vườn chìa tay cho ngươi một nắm linh quả, bảo cứ ngồi yên, con nào thích thì nó tự lại.
+  choices:
+    - text: Gọi Đà Sơn Linh Quy (đỡ đòn)
+      requires: { tram_canh_gioi_chua_co_thu: quy }
+      effects:
+        - tram_canh_gioi_mua_thu: quy
+        - repeat_choices: true
+    - text: Gọi Xích Tiêu Hổ (công mạnh)
+      requires: { tram_canh_gioi_chua_co_thu: ho }
+      effects:
+        - tram_canh_gioi_mua_thu: ho
+        - repeat_choices: true
+    - text: Gọi Thúy Vũ Loan (hồi phục)
+      requires: { tram_canh_gioi_chua_co_thu: loan }
+      effects:
+        - tram_canh_gioi_mua_thu: loan
+        - repeat_choices: true
+    - text: Gọi Tử Tiêu Báo (đánh nhanh)
+      requires: { tram_canh_gioi_chua_co_thu: bao }
+      effects:
+        - tram_canh_gioi_mua_thu: bao
+        - repeat_choices: true
+    - text: Gọi Kim Vũ Bằng (đánh cả đám)
+      requires: { tram_canh_gioi_chua_co_thu: bang }
+      effects:
+        - tram_canh_gioi_mua_thu: bang
+        - repeat_choices: true
+    - text: Gọi Tuyết Ảnh Hồ (quấy rối)
+      requires: { tram_canh_gioi_chua_co_thu: tuyet }
+      effects:
+        - tram_canh_gioi_mua_thu: tuyet
+        - repeat_choices: true
+    - text: Trả linh quả rồi đi
+      effects: []
+
+- id: ev.tram_canh_gioi_trung_la
+  kind: event
+  name: Trứng lạ trong tổ cũ
+  tags: { place: [wilderness, mountains_and_waters], nature: [fortuitous] }
+  weight: 2
+  limits: { cooldown_years: 15 }
+  text: >
+    Tổ chim bỏ hoang trên vách, trong tổ còn một quả trứng ấm. Phía dưới gió thổi ngược, đá vụn rơi lên trời.
+  choices:
+    - text: Trèo lên lấy trứng
+      check: { tested_stat: agility, difficulty: "+2", by_player: true }
+      success:
+        - tram_canh_gioi_nhat_thu: true
+      failure:
+        - injury: 1
+        - log: Gió hất ngươi khỏi vách. Quả trứng vẫn nằm yên trong tổ.
+    - text: Để nó lại cho mẹ nó
+      effects:
+        - tram_canh_gioi_tu_vi: 0.05
+
+- id: ev.tram_canh_gioi_tan_bao
+  kind: event
+  name: Tiếng ngân dưới đất
+  tags: { place: [wilderness, mountains_and_waters, ore_vein, spirit_vein], nature: [fortuitous] }
+  weight: 2
+  limits: { cooldown_years: 15 }
+  text: >
+    Đi qua khoảng đất trống, ngươi nghe dưới chân có tiếng ngân, như ai vừa gõ vào kim loại rồi giữ tay lại.
+  choices:
+    - text: Lần theo tiếng ngân mà đào
+      check: { tested_stat: divine_sense, difficulty: "+2", by_player: true }
+      success:
+        - tram_canh_gioi_nhat_bao: true
+      failure:
+        - time: 0.2
+        - log: Đào tới nước ngầm thì tiếng ngân đã chuyển sang chỗ khác.
+    - text: Gõ chân ba tiếng đáp lại rồi đi
+      effects:
+        - tram_canh_gioi_tu_vi: 0.05
