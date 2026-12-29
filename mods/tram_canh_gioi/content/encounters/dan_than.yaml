@@ -1,0 +1,20 @@
+# Lên bậc Đan Thần. Điều kiện và thưởng ở lib/so.js (DAN_THAN); luật ở lib/dan_than.js.
+- id: ev.tram_canh_gioi_dan_than_dinh
+  kind: event
+  utility: true
+  group_key: cultivation
+  keep_order: true
+  name: Đan Thần Đỉnh
+  tags: { place: [mountains_and_waters, abode, sect, city, capital], realm: [4, 99] }
+  text: >
+    Chiếc đỉnh không đáy, lửa trong đỉnh cháy mà không cần củi. Người đời tưởng Đan thánh đã là tột cùng, nhưng trên thành đỉnh còn khắc hai chữ Đan Thần. Luyện thành ba mươi mẻ đan ở bậc Đan thánh thì đan ý tròn, lúc ấy đốt hai mươi viên Linh Tinh dẫn đan kiếp xuống.
+  choices:
+    - text: Dẫn đan kiếp, xung kích Đan Thần (20 Linh Tinh)
+      requires: { tram_canh_gioi_du_dan_kiep: true }
+      check: { tested_stat: divine_sense, difficulty: "+2", by_player: true }
+      success:
+        - tram_canh_gioi_dan_kiep: true
+      failure:
+        - tram_canh_gioi_dan_kiep: false
+    - text: Rời đỉnh
+      effects: []

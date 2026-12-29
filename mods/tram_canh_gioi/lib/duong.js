@@ -2,6 +2,9 @@
 import * as S from './so.js';
 import { LINH_TINH, TINH_HUYET } from './noi_dung.js';
 import { KHU } from './khu.js';
+import { chanKiep, dotPhaKiep, loiVan } from './thien_kiep.js';
+import { dongDanThan } from './dan_than.js';
+import { tamDac } from './binh_canh.js';
 
 const NGUOI_DUYEN = {
   nu: ['Lạc Thanh Y', 'Tần Mộng Dao', 'Cơ Tử Nguyệt', 'Vân Khinh Vũ', 'Lãnh Nguyệt Sương', 'Hạ Ngưng Băng'],
@@ -45,8 +48,9 @@ export function dangKyDuong(tt, mod) {
   // Người chơi chưa lên Đài Phi Thăng thì không vượt được cửa giới; NPC đi theo luật gốc
   mod.modify('breakthroughBlock', ({ realmFrom, npc, value }) => {
     if (value || npc || tt.phase !== 'ready') return value;
-    const g = cuaPhiThang(realmFrom, duLieu(tt.state().run));
-    return g ? `Phải lên Đài Phi Thăng mở cửa ${g.ten} trước` : value;
+    const { run } = tt.state();
+    const g = cuaPhiThang(realmFrom, duLieu(run));
+    return g ? `Phải lên Đài Phi Thăng mở cửa ${g.ten} trước` : chanKiep(realmFrom, run) ?? value;
   });
 
   // ---- Thủ lĩnh các giới: hạ lần lượt, mỗi người một lần trong kiếp ----
@@ -110,7 +114,11 @@ export function dangKyDuong(tt, mod) {
     chay([{ stat: { can_cot: 1 } }, tuVi(0.3), { log: `${S.THE[t.bac][0]} đại thành, bậc nhục thân ${t.bac + 1}/${S.THE.length}. Khí huyết, quyền kình và hộ thể đều tăng.` },
       ...(them ? [{ log: `Lấy lực chứng đạo: tỉ lệ đột phá mọi cảnh giới từ nay thêm ${them * 100}%.` }] : [])], ctx);
   });
-  mod.modify('breakthroughChance', ({ value }) => (tt.phase === 'ready' ? Math.min(1, value + S.dotPhaThe(bacThe(tt.state().run))) : value));
+  mod.modify('breakthroughChance', ({ realm, value }) => {
+    if (tt.phase !== 'ready') return value;
+    const { run } = tt.state();
+    return Math.min(1, value + S.dotPhaThe(bacThe(run)) + dotPhaKiep(realm, run) + tamDac(realm, run));
+  });
 
   // ---- Đạo lữ: chỉ dành cho người đã đủ tuổi theo luật tình duyên của game ----
   const NPC = C['character/npc'];
@@ -153,6 +161,8 @@ export function dangKyDuong(tt, mod) {
     const t = { bac: 0, hoaHau: 0, ...duLieu(run).the };
     return [...value,
       { key: `${S.ID}_gioi`, label: 'Giới', value: S.gioiCua(run.nhanVat.canhGioi).ten },
-      { key: `${S.ID}_the`, label: 'Nhục thân', value: `${t.bac ? S.THE[t.bac - 1][0] : 'Phàm thể'} (${t.bac}/${S.THE.length}${t.bac < S.THE.length ? `, hỏa hầu ${t.hoaHau}/${S.HOA_HAU}` : ''})` }];
+      { key: `${S.ID}_the`, label: 'Nhục thân', value: `${t.bac ? S.THE[t.bac - 1][0] : 'Phàm thể'} (${t.bac}/${S.THE.length}${t.bac < S.THE.length ? `, hỏa hầu ${t.hoaHau}/${S.HOA_HAU}` : ''})` },
+      ...(loiVan(run) ? [{ key: `${S.ID}_loi_van`, label: 'Lôi Văn', value: `${loiVan(run)} đạo` }] : []),
+      ...dongDanThan(run)];
   });
 }

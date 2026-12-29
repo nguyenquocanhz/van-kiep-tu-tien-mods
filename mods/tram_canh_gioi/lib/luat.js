@@ -1,7 +1,8 @@
 // Luật mới: hiệu ứng dùng trong sự kiện của mod, công pháp +5% mỗi cảnh giới, thưởng thăng bậc nghề.
 import * as S from './so.js';
-import { CONG_PHAP_ID, danTho, danPha } from './noi_dung.js';
+import { CONG_PHAP_ID, DAN_PHUONG, danTho, danPha, idDan, idPhuong } from './noi_dung.js';
 import { bacThe, soDaoLu } from './duong.js';
+import { loiVan } from './thien_kiep.js';
 
 const HO_TEN = ['Lục Trường An', 'Tô Vãn Tình', 'Hàn Mặc', 'Diệp Cô Vân', 'Bạch Chỉ Nhu', 'Trầm Phong', 'Cố Thanh Hà', 'Mộ Dung Tuyết', 'Tiêu Dật', 'Liễu Như Yên', 'Sở Hành', 'Ôn Tĩnh'];
 const NPC_TRAN = 25; // game cho mỗi mod tối đa 30 người còn sống
@@ -29,14 +30,26 @@ export function dangKyLuat(tt, mod) {
 
   mod.addEffect(`${S.ID}_mua_dan`, (loai, ctx) => {
     const cg = ctx.run.nhanVat.canhGioi;
+    const [k, phuong] = loai.split(':');
+    if (DAN_PHUONG[k]) {
+      traTien(ctx, phuong ? DAN_PHUONG[k].phuong : DAN_PHUONG[k].gia);
+      chay([{ add_item: phuong ? idPhuong(k) : idDan(k) }], ctx);
+      return;
+    }
     if (loai === 'pha' && (cg < S.GOC || cg + 1 >= S.TONG)) throw loi('Phá Cảnh Đan chỉ dành cho người từ Hóa Thần trở lên.');
     traTien(ctx, S.giaDan(cg, loai));
     chay([{ add_item: loai === 'pha' ? danPha(cg) : danTho(cg) }], ctx);
-  }, { validate: (v) => (v === 'tho' || v === 'pha' ? undefined : 'cần tho hoặc pha') });
+  }, { validate: (v) => (v === 'tho' || v === 'pha' || DAN_PHUONG[String(v).replace(/:phuong$/, '')] ? undefined : 'cần tho, pha, don_ngo, nhien_tho (thêm :phuong để mua đan phương)') });
 
   mod.addEffect(`${S.ID}_mua_kinh`, (gia, ctx) => {
     traTien(ctx, gia);
     chay([{ add_item: CONG_PHAP_ID }], ctx);
+  }, laSo);
+
+  // Cộng thọ thẳng, không qua dược kháng (cờ bỏ qua dược kháng của game chỉ dành cho vật bậc 8)
+  mod.addEffect(`${S.ID}_them_tho`, (v, ctx) => {
+    C['character/character'].addLifespan(ctx.run.nhanVat, v);
+    chay([{ log: `Thọ nguyên tăng ${so(v)} năm.` }], ctx);
   }, laSo);
 
   // Một tu sĩ có thật dọn tới nơi này, sống theo luật NPC của game
@@ -105,7 +118,7 @@ export function dangKyLuat(tt, mod) {
     try { C['character/character'].addTuVi(ctx, n * them); } finally { dangCong = false; }
   });
 
-  // Khí huyết, pháp lực, hộ thể: cộng thưởng nghề và bậc nhục thân
+  // Khí huyết, pháp lực, hộ thể: cộng thưởng nghề, bậc nhục thân và Lôi Văn
   const nhan = (x, he) => (Number.isInteger(x) ? Math.round(x * he) : x * he);
   mod.modify('playerSheet', ({ value }) => {
     // Game tính chỉ số ngay lúc nạp save, khi chưa đọc được state: để nguyên số gốc, vào game sẽ tính lại
@@ -113,13 +126,14 @@ export function dangKyLuat(tt, mod) {
     const { run } = tt.state();
     const b = run ? bacNghe(run.nhanVat) : 0;
     const the = run ? bacThe(run) : 0;
-    if (!b && !the) return value;
+    const van = 1 + (run ? loiVan(run) : 0) * S.KIEP.loiVan;
+    if (!b && !the && van === 1) return value;
     const he = b ? 1 + S.thuongNghe(b, run.nhanVat.canhGioi) : 1;
     const tran = C['balance/combat'].HO_THE_MAX - 0.01;
     return {
-      ...value, maxHp: Math.round(value.maxHp * he * (1 + the * S.HE_THE.mau)), spiritMax: Math.round(value.spiritMax * he), spiritPerTurn: Math.round(value.spiritPerTurn * he),
-      spellPower: nhan(value.spellPower, 1 + the * S.HE_THE.phap),
-      ...(value.bodyPower === undefined ? {} : { bodyPower: nhan(value.bodyPower, 1 + the * S.HE_THE.than) }),
+      ...value, maxHp: Math.round(value.maxHp * he * van * (1 + the * S.HE_THE.mau)), spiritMax: Math.round(value.spiritMax * he), spiritPerTurn: Math.round(value.spiritPerTurn * he),
+      spellPower: nhan(value.spellPower, van * (1 + the * S.HE_THE.phap)),
+      ...(value.bodyPower === undefined ? {} : { bodyPower: nhan(value.bodyPower, van * (1 + the * S.HE_THE.than)) }),
       guard: Math.max(value.guard, Math.min(tran, value.guard + b * S.NGHE_GIAP + the * S.HE_THE.giap)),
     };
   });

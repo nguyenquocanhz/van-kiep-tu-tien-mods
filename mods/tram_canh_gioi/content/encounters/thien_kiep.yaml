@@ -1,0 +1,85 @@
+# Thiên kiếp: số đợt, sức kiếp và thưởng ở lib/so.js (KIEP); luật ở lib/thien_kiep.js. Thứ tự lựa chọn của cảnh `kiep` khớp bảng CACH.
+- id: ev.tram_canh_gioi_thien_kiep
+  kind: event
+  utility: true
+  group_key: cultivation
+  keep_order: true
+  name: Độ Thiên Kiếp
+  tags: { place: [mountains_and_waters, wilderness, abode, sect, city, capital], realm: [3, 99] }
+  text: >
+    Kiếp vân tụ trên đầu, chim thú quanh đây đã bỏ đi hết. Mỗi đợt kiếp một khác: lôi kiếp lấy thân mà đỡ, hỏa kiếp dựng pháp lực mà chắn, phong kiếp dùng thân pháp mà lách, tâm ma kiếp chỉ có đạo tâm giữ được. Cách vừa dùng xong mà dùng lại ngay thì kém hẳn.
+  choices:
+    - text: Dẫn kiếp vân xuống
+      requires: { tram_canh_gioi_kiep: cho }
+      effects:
+        - tram_canh_gioi_vao_kiep: true
+        - goto_scene: kiep
+    - text: Trở lại giữa kiếp vân
+      hidden: true
+      requires: { tram_canh_gioi_kiep: dang }
+      effects:
+        - goto_scene: kiep
+    - text: Chôn Linh Tinh bày hộ trận
+      requires: { tram_canh_gioi_kiep: bay }
+      effects:
+        - tram_canh_gioi_bay_tran: true
+        - repeat_choices: true
+    - text: Để khi khác
+      effects: []
+  scenes:
+    kiep:
+      text: >
+        Kiếp vân ép xuống sát đỉnh đầu. Xem đợt đang tới là kiếp gì rồi chọn cách chống.
+      choices:
+        - text: Lấy nhục thân đỡ (Căn cốt)
+          effects:
+            - tram_canh_gioi_chong: than
+            - { goto_scene: kiep, if: { tram_canh_gioi_kiep: dang } }
+            - { goto_scene: xong, if: { tram_canh_gioi_kiep: xong } }
+            - { goto_scene: bai, if: { tram_canh_gioi_kiep: bai } }
+        - text: Dựng pháp lực chắn (Thần thức)
+          effects:
+            - tram_canh_gioi_chong: phap
+            - { goto_scene: kiep, if: { tram_canh_gioi_kiep: dang } }
+            - { goto_scene: xong, if: { tram_canh_gioi_kiep: xong } }
+            - { goto_scene: bai, if: { tram_canh_gioi_kiep: bai } }
+        - text: Dùng thân pháp lách (Thân pháp)
+          effects:
+            - tram_canh_gioi_chong: ne
+            - { goto_scene: kiep, if: { tram_canh_gioi_kiep: dang } }
+            - { goto_scene: xong, if: { tram_canh_gioi_kiep: xong } }
+            - { goto_scene: bai, if: { tram_canh_gioi_kiep: bai } }
+        - text: Giữ chặt đạo tâm (Đạo tâm)
+          effects:
+            - tram_canh_gioi_chong: tam
+            - { goto_scene: kiep, if: { tram_canh_gioi_kiep: dang } }
+            - { goto_scene: xong, if: { tram_canh_gioi_kiep: xong } }
+            - { goto_scene: bai, if: { tram_canh_gioi_kiep: bai } }
+        - text: Tế Linh Tinh đỡ thay
+          effects:
+            - tram_canh_gioi_chong: tinh
+            - { goto_scene: kiep, if: { tram_canh_gioi_kiep: dang } }
+            - { goto_scene: xong, if: { tram_canh_gioi_kiep: xong } }
+            - { goto_scene: bai, if: { tram_canh_gioi_kiep: bai } }
+        - text: Nuốt thẳng kiếp lực, đổi hộ thân lấy tu vi
+          effects:
+            - tram_canh_gioi_chong: nuot
+            - { goto_scene: kiep, if: { tram_canh_gioi_kiep: dang } }
+            - { goto_scene: xong, if: { tram_canh_gioi_kiep: xong } }
+            - { goto_scene: bai, if: { tram_canh_gioi_kiep: bai } }
+        - text: Bỏ chạy, chịu coi như thất bại
+          effects:
+            - tram_canh_gioi_bo_kiep: true
+            - goto_scene: bai
+    xong:
+      text: >
+        Mây tan từng mảng, nắng rọi xuống hố đất cháy đen quanh chỗ ngươi đứng. Cửa cảnh giới kế tiếp đã hé.
+      choices:
+        - text: Thu kiếp lực, đứng dậy
+          effects: []
+    bai:
+      text: >
+        Kiếp vân bỏ đi như chưa từng tới. Ngươi nằm giữa đất cháy, đếm lại xem mình còn mấy cái xương lành.
+      choices:
+        - text: Gượng dậy dưỡng thương
+          effects: []

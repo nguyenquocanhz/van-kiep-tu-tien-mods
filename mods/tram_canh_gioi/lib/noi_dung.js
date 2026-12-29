@@ -10,6 +10,23 @@ const YEU = ['enemy.thuong_nguyet_lang', 'enemy.thai_nhac_hung', 'enemy.van_doc_
 const TU = ['enemy.ly_hoa_chan_quan', 'enemy.kinh_loi_chan_quan', 'enemy.canh_kim_chan_quan', 'enemy.at_moc_chan_quan', 'enemy.ton_phong_chan_quan', 'enemy.hau_tho_chan_quan'];
 export const LINH_TINH = `item.${S.ID}_linh_tinh`;
 export const TINH_HUYET = `item.${S.ID}_yeu_vuong_tinh_huyet`;
+/** Đan có đan phương, bán ở chỗ Đan sư vân du. Khóa dùng cho hiệu ứng `_mua_dan`; `phuong` là giá đan phương. */
+export const DAN_PHUONG = {
+  don_ngo: {
+    ten: 'Đốn Ngộ Đan', nghe: 'Đại đan sư', pham: 5, canh: 3, gia: 3000, phuong: 5000, lua: 60, chu: ['item.tu_van_linh_chi', 'item.co_moc_tam'],
+    dung: [{ [`${S.ID}_don_ngo`]: true }],
+    moTa: 'Uống vào thấy sáng một thoáng, đủ để nhìn ra cửa ải mỏng ở chỗ nào. Chỉ có tác dụng khi đã chạm bình cảnh: nới 50%, viên sau ở cùng cửa ải chỉ còn nửa viên trước.',
+    cach: 'Linh chi tím giữ thần, lõi cây cổ giữ khí. Tắt lửa đúng lúc nghe tiếng chuông trong lò, sớm hay muộn một hơi đều hỏng.',
+  },
+  nhien_tho: {
+    ten: 'Nhiên Thọ Đan', nghe: 'Đan tông', pham: 6, canh: 4, gia: 20000, phuong: 15000, lua: 250, chu: ['item.thai_tue', 'item.that_khieu_linh_ngau'],
+    dung: [{ [`${S.ID}_them_tho`]: S.NHIEN_THO }],
+    moTa: `Viên đan cháy âm ỉ như tim đèn, đốt thay phần thọ của người uống. Mỗi viên thêm ${S.NHIEN_THO.toLocaleString('vi-VN')} năm thọ nguyên, uống bao nhiêu viên dược lực cũng không nhạt.`,
+    cach: 'Thái tuế tự liền thịt, ngó sen bảy lỗ dẫn khí. Lửa văn giữ một trăm ngày, đan thành thì tự cháy mà không tàn.',
+  },
+};
+export const idDan = (k) => `item.${S.ID}_${k}_dan`;
+export const idPhuong = (k) => `item.${S.ID}_dp_${k}`;
 export const CONG_PHAP_GOC = 'item.dan_khi_quyet';
 /** id quái mới → id quái gốc, để mượn tranh. */
 export const TRANH = new Map();
@@ -74,6 +91,17 @@ export function themNoiDung(tt, mod) {
     use: [{ [`${S.ID}_hoa_hau`]: 5 }],
   });
 
+  // Đan luyện được: thẻ giữ chúng khỏi các lượt rút ngẫu nhiên, chỉ mua hoặc tự luyện
+  const cam = ['treasure_digging_only', 'realm_only'];
+  const phuong = [];
+  for (const [k, d] of Object.entries(DAN_PHUONG)) {
+    const dp = `dp.${S.ID}_${k}`;
+    vat.push({ id: idDan(k), name: d.ten, type: 'pill', grade_level: d.pham, realm: d.canh, price: d.gia, tag: cam, description: d.moTa, use: d.dung },
+      { id: idPhuong(k), name: `${d.ten} phương`, type: 'recipe', grade_level: d.pham, realm: d.canh, price: d.phuong, tag: cam, teach: dp, description: `Ngọc giản chép cách luyện ${d.ten}, nét chữ của Đan sư vân du. Muốn học phải có tay nghề luyện đan từ bậc ${d.nghe} trở lên.` });
+    const { id: _i, name: _n, produces: _p, main_materials: _m, side_materials: _s, rare_output: _r, ...goc } = lay('dp.duyen_tho_dan');
+    phuong.push({ ...goc, source: ['ancient'], id: dp, name: `${d.ten} phương`, produces: idDan(k), main_materials: d.chu.map((id) => ({ id, number: 1 })), spirit_stones: d.lua, description: d.cach });
+  }
+
   // Thủ lĩnh có tên: cảnh giới cố định, thẻ treasure_digging_only giữ họ khỏi các lượt rút quái ngẫu nhiên
   for (const khu of KHU) {
     khu.thuLinh?.forEach(([ten, cg, gocId, moTa], i) => {
@@ -87,7 +115,7 @@ export function themNoiDung(tt, mod) {
     });
   }
 
-  mod.addContent({ [`enemies/${S.ID}.yaml`]: quai, [`items/${S.ID}.yaml`]: vat });
+  mod.addContent({ [`enemies/${S.ID}.yaml`]: quai, [`items/${S.ID}.yaml`]: vat, [`recipes/${S.ID}.yaml`]: phuong });
 }
 
 /** Mượn tranh quái gốc cho quái chép ra. */

@@ -5,6 +5,9 @@ import { themKhu } from './lib/khu.js';
 import { dangKyDuong } from './lib/duong.js';
 import { dangKyLuat, ngheThangNghe } from './lib/luat.js';
 import { ngheSoDai } from './lib/so_gon.js';
+import { dangKyThienKiep, giaoDienThienKiep } from './lib/thien_kiep.js';
+import { dangKyDanThan, ngheMeDan } from './lib/dan_than.js';
+import { dangKyBinhCanh, giaoDienBinhCanh } from './lib/binh_canh.js';
 
 (window.tuTienMods ??= []).push({
   id: 'tram_canh_gioi',
@@ -15,10 +18,16 @@ import { ngheSoDai } from './lib/so_gon.js';
     themKhu(tt, mod);
     dangKyLuat(tt, mod);
     dangKyDuong(tt, mod);
+    dangKyThienKiep(tt, mod);
+    dangKyBinhCanh(tt, mod);
+    dangKyDanThan(tt, mod);
   },
   ready(tt, mod) {
     muonTranh(tt);
     ngheThangNghe(tt, mod);
     ngheSoDai();
+    giaoDienThienKiep(tt, mod);
+    giaoDienBinhCanh(tt, mod);
+    ngheMeDan(tt, mod);
   },
 });

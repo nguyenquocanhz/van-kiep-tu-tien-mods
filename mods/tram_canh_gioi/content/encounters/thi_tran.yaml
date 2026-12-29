@@ -17,6 +17,22 @@
       effects:
         - tram_canh_gioi_mua_dan: pha
         - repeat_choices: true
+    - text: Mua Đốn Ngộ Đan (3.000 linh thạch)
+      effects:
+        - tram_canh_gioi_mua_dan: don_ngo
+        - repeat_choices: true
+    - text: Mua Đốn Ngộ Đan phương (5.000 linh thạch, học cần bậc Đại đan sư)
+      effects:
+        - tram_canh_gioi_mua_dan: "don_ngo:phuong"
+        - repeat_choices: true
+    - text: Mua Nhiên Thọ Đan (20.000 linh thạch)
+      effects:
+        - tram_canh_gioi_mua_dan: nhien_tho
+        - repeat_choices: true
+    - text: Mua Nhiên Thọ Đan phương (15.000 linh thạch, học cần bậc Đan tông)
+      effects:
+        - tram_canh_gioi_mua_dan: "nhien_tho:phuong"
+        - repeat_choices: true
     - text: Cáo từ
       effects: []
 

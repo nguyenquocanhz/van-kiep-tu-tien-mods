@@ -1,0 +1,242 @@
+# Nới bình cảnh. Mức nới, số năm ở lib/so.js (NGO); luật ở lib/binh_canh.js. Cửa hồng trần nào tới trước là do mod rút.
+- id: ev.tram_canh_gioi_pha_binh_canh
+  kind: event
+  utility: true
+  group_key: cultivation
+  keep_order: true
+  name: Vấn Tâm Phá Cảnh
+  tags: { place: [mountains_and_waters, wilderness, abode, sect, village, town, city, capital], realm: [1, 99] }
+  text: >
+    Tu vi đã đầy mà cửa ải vẫn đóng thì ngồi thêm cũng vô ích. Người xưa để lại ba con đường: hỏi trời đất, hỏi phàm nhân, hỏi chính mình. Đi lại một con đường ở cùng một cửa ải thì lần sau chỉ được bằng nửa lần trước.
+  choices:
+    - text: Ngộ Đạo, ngồi nhìn mây hai năm
+      requires: { tram_canh_gioi_binh_canh: true }
+      check: { tested_stat: comprehension, difficulty: "+2", by_player: true }
+      success:
+        - log: Mây tan rồi tụ, tụ rồi tan, ngươi chợt hiểu vì sao mình cứ đuổi theo nó.
+        - tram_canh_gioi_ngo_dao: true
+        - repeat_choices: true
+      failure:
+        - log: Hai năm nhìn mây, thấy toàn mây.
+        - tram_canh_gioi_ngo_dao: false
+        - repeat_choices: true
+    - text: Hóa Phàm, phong tu vi làm người thường mười năm
+      requires: { tram_canh_gioi_binh_canh: true }
+      effects:
+        - log: Ngươi thuê một gian nhà nhỏ, sáng gánh nước, chiều đan sọt. Hàng xóm chỉ biết ngươi là người ít nói.
+        - tram_canh_gioi_hoa_pham: true
+        - repeat_choices: true
+    - text: Hồng Trần Luyện Tâm, ba năm qua ba cửa
+      requires: { tram_canh_gioi_binh_canh: true }
+      effects:
+        - tram_canh_gioi_vao_hong_tran: true
+        - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+        - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+        - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+        - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+        - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+    - text: Để khi khác
+      effects: []
+  scenes:
+    tai:
+      text: >
+        Đáy giếng cạn có một hũ linh thạch, đủ cho ngươi tu luyện trăm năm. Trên miệng hũ khắc tên một nhà đã sa sút, đứa con út nhà ấy đang xin ăn đầu ngõ.
+      choices:
+        - text: Đem hũ trả cho đứa trẻ
+          check: { tested_stat: dao_heart, difficulty: "+2", by_player: true }
+          success:
+            - log: Đứa trẻ ôm hũ chạy đi, quên cả cảm ơn. Ngươi thấy nhẹ người.
+            - tram_canh_gioi_qua_ai: true
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+          failure:
+            - log: Trả rồi mà đêm nào ngươi cũng đếm lại số linh thạch ấy trong đầu.
+            - tram_canh_gioi_qua_ai: false
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+        - text: Nghĩ cho ra vì sao mình muốn nó
+          check: { tested_stat: comprehension, difficulty: "+2", by_player: true }
+          success:
+            - log: Muốn vì sợ thiếu, mà ngươi có thiếu đâu. Hũ linh thạch lại thành hũ đá.
+            - tram_canh_gioi_qua_ai: true
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+          failure:
+            - log: Nghĩ tới sáng, càng nghĩ càng thấy mình đáng được nhận.
+            - tram_canh_gioi_qua_ai: false
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+        - text: Vác hũ lên vai
+          effects:
+            - log: Hũ nặng dần theo từng bước chân.
+            - tram_canh_gioi_qua_ai: false
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+    tinh:
+      text: >
+        Dưới mái hiên quen, người nhà đã khuất của ngươi bày sẵn mâm cơm, hỏi sao lâu thế mới về.
+      choices:
+        - text: Ngồi ăn hết bữa rồi chào mà đi
+          check: { tested_stat: dao_heart, difficulty: "+2", by_player: true }
+          success:
+            - log: Người ấy tiễn ra tận ngõ, dặn đi đường cẩn thận. Ngươi không ngoái lại, cũng không cần ngoái lại.
+            - tram_canh_gioi_qua_ai: true
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+          failure:
+            - log: Ngươi đứng ở ngõ tới khi mâm cơm nguội ngắt.
+            - tram_canh_gioi_qua_ai: false
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+        - text: Nhìn kỹ bát cơm trên tay
+          check: { tested_stat: comprehension, difficulty: "+2", by_player: true }
+          success:
+            - log: Cơm không có hơi nóng. Ngươi đặt đũa xuống, vái một vái.
+            - tram_canh_gioi_qua_ai: true
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+          failure:
+            - log: Ngươi nhận ra là mộng, mà vẫn không nỡ buông đũa.
+            - tram_canh_gioi_qua_ai: false
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+        - text: Ở lại thêm một mùa
+          effects:
+            - log: Mùa ấy dài hơn ngươi tưởng.
+            - tram_canh_gioi_qua_ai: false
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+    danh:
+      text: >
+        Cả thành quỳ hai bên đường gọi ngươi là tiên sư, xin ngươi ngồi lên chiếc ghế trên đài cao.
+      choices:
+        - text: Bước ngang qua đài, đi tiếp
+          check: { tested_stat: dao_heart, difficulty: "+2", by_player: true }
+          success:
+            - log: Tiếng tung hô tắt dần sau lưng, còn lại tiếng bước chân của chính ngươi.
+            - tram_canh_gioi_qua_ai: true
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+          failure:
+            - log: Ngươi đi qua, nhưng tai vẫn lắng xem họ còn gọi không.
+            - tram_canh_gioi_qua_ai: false
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+        - text: Hỏi một người trong đám đông tên ngươi là gì
+          check: { tested_stat: comprehension, difficulty: "+2", by_player: true }
+          success:
+            - log: Người ấy ngơ ngác, chẳng ai biết ngươi tên gì. Ngươi bật cười.
+            - tram_canh_gioi_qua_ai: true
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+          failure:
+            - log: Người ấy tâng bốc khéo quá, ngươi quên mất mình định hỏi gì.
+            - tram_canh_gioi_qua_ai: false
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+        - text: Ngồi lên ghế
+          effects:
+            - log: Ghế êm, chỉ là không thấy đường xuống.
+            - tram_canh_gioi_qua_ai: false
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+    sat:
+      text: >
+        Kẻ từng làm nhục ngươi nằm dưới chân, gân cốt đứt hết. Thanh kiếm đã ở sẵn trong tay ngươi.
+      choices:
+        - text: Tra kiếm vào vỏ
+          check: { tested_stat: dao_heart, difficulty: "+2", by_player: true }
+          success:
+            - log: Tiếng kiếm vào vỏ khẽ khàng, mối hận mấy chục năm cũng khẽ khàng như thế.
+            - tram_canh_gioi_qua_ai: true
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+          failure:
+            - log: Kiếm vào vỏ rồi mà tay ngươi còn run.
+            - tram_canh_gioi_qua_ai: false
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+        - text: Hỏi hắn vì sao năm ấy ra tay
+          check: { tested_stat: comprehension, difficulty: "+2", by_player: true }
+          success:
+            - log: Hắn kể, chuyện nhỏ tới mức buồn cười. Ngươi quay đi trước khi hắn kể xong.
+            - tram_canh_gioi_qua_ai: true
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+          failure:
+            - log: Câu trả lời của hắn chỉ làm ngươi giận thêm.
+            - tram_canh_gioi_qua_ai: false
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+        - text: Chém xuống
+          effects:
+            - log: Hắn chết rồi lại nằm đó, nguyên vẹn, chờ ngươi chém lần nữa.
+            - tram_canh_gioi_qua_ai: false
+            - { goto_scene: tai, if: { tram_canh_gioi_hong_tran_toi: tai } }
+            - { goto_scene: tinh, if: { tram_canh_gioi_hong_tran_toi: tinh } }
+            - { goto_scene: danh, if: { tram_canh_gioi_hong_tran_toi: danh } }
+            - { goto_scene: sat, if: { tram_canh_gioi_hong_tran_toi: sat } }
+            - { goto_scene: het, if: { tram_canh_gioi_hong_tran_toi: het } }
+    het:
+      text: >
+        Ngươi mở mắt, bụi hồng trần còn vương trên vạt áo.
+      choices:
+        - text: Phủi áo đứng dậy
+          effects: []

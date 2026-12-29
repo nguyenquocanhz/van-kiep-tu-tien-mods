@@ -76,3 +76,40 @@ export const HOA_HAU = 10; // hỏa hầu cần cho một bậc
 export const TOI_THE = { hoaHau: 2, thuong: 0.08, gia: 0.5 }; // mỗi năm tôi thể: hỏa hầu, tỉ lệ bị thương nhẹ, phần giá Diên Thọ Đan
 export const HE_THE = { mau: 0.06, than: 0.05, phap: 0.02, giap: 0.008 }; // mỗi bậc
 export const dotPhaThe = (bac) => (bac >= THE.length ? 0.2 : bac >= THE.length - 1 ? 0.1 : 0);
+
+// Thiên kiếp: độ xong mới xung kích được cảnh giới có kiếp. Hộ thân về 0 là thất bại.
+export const KIEP = {
+  tu: 4, // từ cửa Nguyên Anh
+  dot: [3, 5, 6, 7, 9], // số đợt theo giới
+  ten: ['Tam Cửu Thiên Kiếp', 'Ngũ Hành Tiên Kiếp', 'Lục Đạo Thần Kiếp', 'Thất Sát Chí Tôn Kiếp', 'Cửu Cửu Hỗn Độn Kiếp'],
+  tongLuc: 200, // tổng sức kiếp chia đều các đợt; đợt cuối nặng gấp rưỡi
+  dung: 0.45, sai: 1.15, lap: 1.35, // chống đúng cách, sai cách, lặp lại cách vừa dùng
+  tinh: 0.35, nuot: 1.7, // tế Linh Tinh, há miệng nuốt kiếp lực
+  tran: 25, daoLu: 8, theGiam: 0.015, // hộ trận, mỗi đạo lữ hộ pháp, mỗi bậc nhục thân bớt sát thương
+  hoanMy: 60, vung: 25, // hộ thân còn lại
+  dotPha: [0, 0, 0.1, 0.2], loiVan: 0.01, hoi: 2, matTuVi: 0.15,
+};
+/** Cảnh giới `cg` có kiếp chặn cửa không: cửa giới đã có Đài Phi Thăng; trong mỗi giới cứ ba bậc một lần. */
+export const coKiep = (cg) => {
+  if (cg < KIEP.tu || cg >= TONG) return false;
+  const g = gioiCua(cg);
+  if (g === GIOI[0]) return true;
+  return cg !== g.tu && ((cg - g.tu) % 3 === 0 || cg === TONG - 1);
+};
+
+// Nới bình cảnh: phần ngưỡng được nới mỗi lần; lặp lại cùng một cách ở cùng một ải thì chỉ còn `lap` của lần trước.
+export const NGO = {
+  ngo_dao: 0.4, ngo_dao_hut: 0.1, hoa_pham: 0.6, don_ngo: 0.5,
+  hong_tran: [0.05, 0.2, 0.45, 0.75], // theo số cửa vượt được
+  lap: 0.5, nam: { ngo_dao: 2, hoa_pham: 10, hong_tran: 3 },
+  tamDac: 0.15, // ở Đại viên mãn không còn ải để nới: đổi thành tỉ lệ đột phá, trần chừng này
+};
+export const NHIEN_THO = 1000; // năm thọ của một viên Nhiên Thọ Đan
+
+// Đan Thần: bậc luyện đan của mod, đứng trên Đan thánh (game khóa cứng năm bậc nên không nối thẳng được)
+export const DAN_THAN = {
+  bacGoc: 4, canh: 5, me: 30, tinh: 20, // đứng ở Đan thánh, cảnh giới, số mẻ thành, Linh Tinh dẫn kiếp
+  hut: 10, // trượt đan kiếp thì mất chừng này mẻ
+  hong: 0.5, thuong: 0.3, // tỉ lệ hỏng nhân; phần thành được đẩy lên Thượng phẩm
+  chiSo: { than_thuc: 5, ngo_tinh: 5 }, tuVi: 0.5,
+};
