@@ -165,3 +165,12 @@ export const TU_LINH = { moiBac: 0.04, toiDa: 5, khiMax: 5, giaDo: 0.1, hien: 6,
 export const themTuLinh = (bac, khi) => TU_LINH.moiBac * bac * Math.max(0, Math.min(1, khi / TU_LINH.khiMax));
 export const giaTuLinh = (cg, bac) => ({ tien: giaDan(cg, 'tho') * (bac + 1), tinh: Math.max(0, bac + 1 - TU_LINH.tinhTu) });
 export const tenKhi = (khi) => (khi >= 4.5 ? 'Đậm đặc' : khi >= 3 ? 'Dồi dào' : khi >= 1.5 ? 'Trung bình' : 'Loãng');
+
+// Danh hiệu và điểm luân hồi. `cong`: mỗi danh hiệu tăng chừng này điểm của kiếp vừa hết; `tien`: linh thạch mang sang kiếp mới cho mỗi danh hiệu và mỗi cảnh giới kiếp trước
+export const DANH_HIEU = { cong: 0.02, congMax: 0.6, tien: 20, diemThe: 5, diemVan: 10, diemThu: 5, capBao: 10, canhGiu: 9 };
+/** Game nhân đôi điểm mỗi cảnh giới; tới cảnh giới 100 thành số 31 chữ số nên từ Chân Tiên trở lên tăng theo bình phương. */
+export const diemCanh = (cg, tieu, goc) => {
+  if (cg <= DANH_HIEU.canhGiu) return goc(cg, tieu);
+  const o = (c) => goc(DANH_HIEU.canhGiu, 0) * ((c + 1) / (DANH_HIEU.canhGiu + 1)) ** 2;
+  return Math.round(o(cg) + (tieu * (o(cg + 1) - o(cg))) / 5);
+};

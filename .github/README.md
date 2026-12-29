@@ -2,7 +2,7 @@
 
 | Thư mục | Mod | Bản |
 | --- | --- | --- |
-| `mods/tram_canh_gioi` | Trăm Cảnh Giới | 2.7.1 |
+| `mods/tram_canh_gioi` | Trăm Cảnh Giới | 2.8.0 |
 | `mods/tang_phuc` | Tăng Phúc | 1.1.0 |
 | `mods/tro_ly_tu_tien` | Trợ Lý Tu Tiên | 1.4.0 |
 | `mods/gia_toc` | Gia Tộc Sản Nghiệp | 1.1.0 |
@@ -15,6 +15,7 @@
 
 | Nhánh | APK | Nội dung chính |
 | --- | --- | --- |
+| `v2.8.0` | 1.9 | 29 danh hiệu giữ qua mọi kiếp, thêm điểm luân hồi lúc hết kiếp, linh thạch cho kiếp sau |
 | `gia-toc-v1.1.0` | 1.8 | Bảng Tặng Quà: gửi từ xa, tặng cả nhà, không giới hạn số lần mỗi năm |
 | `v2.7.1` | 1.7.1 | Truy chân linh người thân từ Luyện Khí, nút khóa ghi rõ lý do |
 | `v2.7.0` | 1.7 | Truy chân linh, đòi người và ký khế ước ở Địa Phủ, Tụ Linh Trận |

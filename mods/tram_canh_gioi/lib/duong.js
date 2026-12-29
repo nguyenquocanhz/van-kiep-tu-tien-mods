@@ -8,6 +8,7 @@ import { dongDanThan } from './dan_than.js';
 import { dongBao } from './phap_bao.js';
 import { dongThu } from './linh_thu.js';
 import { tamDac } from './binh_canh.js';
+import { dongHieu, tuHieu } from './danh_hieu.js';
 
 const NGUOI_DUYEN = {
   nu: ['Lạc Thanh Y', 'Tần Mộng Dao', 'Cơ Tử Nguyệt', 'Vân Khinh Vũ', 'Lãnh Nguyệt Sương', 'Hạ Ngưng Băng'],
@@ -119,8 +120,8 @@ export function dangKyDuong(tt, mod) {
   });
   mod.modify('breakthroughChance', ({ realm, value }) => {
     if (tt.phase !== 'ready') return value;
-    const { run } = tt.state();
-    return Math.min(1, value + S.dotPhaThe(bacThe(run)) + dotPhaKiep(realm, run) + tamDac(realm, run) + tuLinh(run));
+    const { run, meta } = tt.state();
+    return Math.min(1, value + S.dotPhaThe(bacThe(run)) + dotPhaKiep(realm, run) + tamDac(realm, run) + tuLinh(run) + tuHieu(run, meta, 'dotPha'));
   });
 
   // ---- Đạo lữ: chỉ dành cho người đã đủ tuổi theo luật tình duyên của game ----
@@ -159,10 +160,10 @@ export function dangKyDuong(tt, mod) {
 
   // ---- Bảng nhân vật ----
   mod.modify('characterStats', ({ value }) => {
-    const run = tt.phase === 'ready' ? tt.state().run : undefined;
+    const { run, meta } = tt.phase === 'ready' ? tt.state() : {};
     if (!run) return value;
     const t = { bac: 0, hoaHau: 0, ...duLieu(run).the };
-    return [...value,
+    return [...value, ...dongHieu(run, meta),
       { key: `${S.ID}_gioi`, label: 'Giới', value: S.gioiCua(run.nhanVat.canhGioi).ten },
       { key: `${S.ID}_the`, label: 'Nhục thân', value: `${t.bac ? S.THE[t.bac - 1][0] : 'Phàm thể'} (${t.bac}/${S.THE.length}${t.bac < S.THE.length ? `, hỏa hầu ${t.hoaHau}/${S.HOA_HAU}` : ''})` },
       ...(loiVan(run) ? [{ key: `${S.ID}_loi_van`, label: 'Lôi Văn', value: `${loiVan(run)} đạo` }] : []),

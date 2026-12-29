@@ -14,6 +14,7 @@ import { dangKyBinhCanh, giaoDienBinhCanh } from './lib/binh_canh.js';
 import { dangKyNhanQua, giaoDienNhanQua } from './lib/nhan_qua.js';
 import { dangKyNenTang, giaoDienNenTang } from './lib/nen_tang.js';
 import { dangKyLinhDia, giaoDienLinhDia } from './lib/linh_dia.js';
+import { dangKyDanhHieu, giaoDienDanhHieu } from './lib/danh_hieu.js';
 
 (window.tuTienMods ??= []).push({
   id: 'tram_canh_gioi',
@@ -33,6 +34,7 @@ import { dangKyLinhDia, giaoDienLinhDia } from './lib/linh_dia.js';
     dangKyNhanQua(tt, mod);
     dangKyNenTang(tt, mod);
     dangKyLinhDia(tt, mod);
+    dangKyDanhHieu(tt, mod);
   },
   ready(tt, mod) {
     muonTranh(tt);
@@ -46,5 +48,6 @@ import { dangKyLinhDia, giaoDienLinhDia } from './lib/linh_dia.js';
     giaoDienNhanQua(tt, mod);
     giaoDienNenTang(tt, mod);
     giaoDienLinhDia(tt, mod);
+    giaoDienDanhHieu(tt, mod);
   },
 });
