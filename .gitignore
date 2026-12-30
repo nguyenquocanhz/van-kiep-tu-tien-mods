@@ -6,6 +6,7 @@
 !/mods/
 !/apk/
 !/giao-luu/
+!/trang/
 # Khóa ký APK và mật khẩu: không bao giờ đưa lên
 khoa/
 *.jks

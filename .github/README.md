@@ -1,5 +1,7 @@
 # Mod Vạn Kiếp Tu Tiên
 
+Hướng dẫn cài app và giới thiệu từng mod: https://nguyenquocanhz.github.io/van-kiep-tu-tien-mods/
+
 | Thư mục | Mod | Bản |
 | --- | --- | --- |
 | `mods/tram_canh_gioi` | Trăm Cảnh Giới | 2.9.0 |
@@ -8,7 +10,7 @@
 | `mods/gia_toc` | Gia Tộc Sản Nghiệp | 1.1.0 |
 | `mods/giao_luu` | Giao Lưu Đạo Hữu | 1.0.0 |
 
-`apk/` là mã nguồn app Android mở trang game và nhúng sẵn các mod trên. `giao-luu/` là máy chủ của mod Giao Lưu Đạo Hữu, chạy trên Cloudflare Workers.
+`apk/` là mã nguồn app Android mở trang game và nhúng sẵn các mod trên. `giao-luu/` là máy chủ của mod Giao Lưu Đạo Hữu, chạy trên Cloudflare Workers. `trang/` là trang wiki, đăng từ nhánh `gh-pages`: `git subtree push --prefix trang origin gh-pages`.
 
 ## Nhánh
 
