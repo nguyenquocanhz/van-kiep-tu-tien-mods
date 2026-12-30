@@ -5,7 +5,7 @@ import * as S from './so.js';
 const V = S.LINH_VUC;
 const LOP = [[1, 0.2], [0.82, 0.22], [0.6, 0.26], [0.36, 0.3]]; // [phần bán kính, độ đậm]
 const MAU = 0x0a2a8c;
-const bam = (chu) => { let h = 2166136261; for (const c of chu) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h; };
+export const bam = (chu) => { let h = 2166136261; for (const c of chu) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h; };
 const nho = new WeakMap();
 
 /** { ds: [{ slot, x, y, ten }], trong: Map slot → vùng } */
@@ -28,8 +28,11 @@ export function linhVuc(world) {
   return kq;
 }
 /** Game hỏi linh khí từ lúc còn đang nạp, khi đó chưa có bản đồ. */
-const theGioi = (tt) => (tt.phase === 'ready' ? tt.game.env?.world : undefined);
+export const theGioi = (tt) => (tt.phase === 'ready' ? tt.game.env?.world : undefined);
 const trongVung = (v, x, y) => Math.hypot(x - v.x, y - v.y) <= V.banKinh;
+
+/** Ghim một nơi lên bản đồ 30 năm; mỗi nhãn một ghim. */
+export const danhDau = (run, slot, label) => { run.lookupMarks = [...(run.lookupMarks ?? []).filter((m) => m.label !== label && m.untilYear > run.nam), { slot, label, untilYear: run.nam + 30 }].slice(-10); };
 
 export function dangKyLinhVuc(tt, mod) {
   const C = tt.core;
@@ -45,7 +48,7 @@ export function dangKyLinhVuc(tt, mod) {
     const { run, world } = ctx;
     const v = linhVuc(world).ds.find((d) => d.slot === slot);
     if (!v) throw new C['kernel/context'].LoiNguoiChoi('Nơi này không có linh vực.');
-    run.lookupMarks = [...(run.lookupMarks ?? []).filter((m) => m.label !== 'Linh vực' && m.untilYear > run.nam), { slot, label: 'Linh vực', untilYear: run.nam + 30 }].slice(-10);
+    danhDau(run, slot, 'Linh vực');
     return 'khong_tick';
   });
 }
@@ -72,21 +75,23 @@ export function veLinhVuc(tt, mod, el, ban) {
   const { run } = tt.state();
   const world = tt.game.env.world;
   const { ds, trong } = linhVuc(world);
-  const ctx = { run, world, content: tt.content };
-  const C = tt.core;
   const phan = `+${Math.round(V.dotPha * 100)}%`;
   const day = trong.get(run.viTri);
   el.append(kit.section({ title: 'Linh vực' }));
   el.append(kit.text({ text: `Vùng tô xanh đậm trên bản đồ. Xung kích ở bất cứ nơi nào trong vùng được ${phan} tỉ lệ đột phá, cộng cả với Tụ Linh Trận.`, variant: 'muted', block: true }));
   if (day) el.append(kit.card({ title: 'Đang trong linh vực', variant: 'gold', text: `Đột phá tại đây ${phan}.` }));
-  const tam = C['character/bag'].travelRange(run.nhanVat, tt.content);
   const gan = ds.filter((v) => v !== day).map((v) => ({ ...v, xa: world.distance(run.viTri, v.slot) })).sort((a, b) => a.xa - b.xa).slice(0, V.hien);
-  for (const v of gan) {
-    const vuong = v.xa > tam ? 'Ngoài tầm đi lại' : !C['world/fog'].isSlotRevealed(ctx, v.slot) ? 'Còn bị mây phủ' : C['world/sea'].seaCrossingBlock(ctx, run, run.viTri, v.slot) ? 'Cách biển' : '';
-    const dau = (run.lookupMarks ?? []).some((m) => m.slot === v.slot && m.label === 'Linh vực' && m.untilYear > run.nam);
-    el.append(kit.card({
-      title: v.ten, text: vuong ? `${vuong}. Đánh dấu rồi đi dần tới.` : 'Đi tới được ngay.',
-      buttons: vuong ? [{ text: dau ? 'Đã đánh dấu' : 'Đánh dấu', disabled: dau, onClick: () => tt.game.modAction(mod.id, 'danh_dau_vuc', { slot: v.slot }) }] : [{ text: ban ? 'Đang dở việc khác' : 'Đi tới', disabled: ban, onClick: () => tt.game.travelTo(v.slot) }],
-    }));
-  }
+  for (const v of gan) el.append(theDuong(tt, mod, run, v, { ban, nhan: 'Linh vực', lenh: 'danh_dau_vuc', ten: v.ten }));
+}
+
+/** Thẻ một nơi trên bản đồ (v.xa: khoảng cách): đi tới được thì cho đi, chưa thì cho đánh dấu bằng hành động `lenh`. */
+export function theDuong(tt, mod, run, v, { ban, nhan, lenh, ten, chu = '' }) {
+  const C = tt.core;
+  const ctx = { run, world: tt.game.env.world, content: tt.content };
+  const vuong = v.xa > C['character/bag'].travelRange(run.nhanVat, tt.content) ? 'Ngoài tầm đi lại' : !C['world/fog'].isSlotRevealed(ctx, v.slot) ? 'Còn bị mây phủ' : C['world/sea'].seaCrossingBlock(ctx, run, run.viTri, v.slot) ? 'Cách biển' : '';
+  const dau = (run.lookupMarks ?? []).some((m) => m.slot === v.slot && m.label === nhan && m.untilYear > run.nam);
+  return tt.ui.kit.card({
+    title: ten, text: `${chu ? `${chu} ` : ''}${vuong ? `${vuong}. Đánh dấu rồi đi dần tới.` : 'Đi tới được ngay.'}`,
+    buttons: vuong ? [{ text: dau ? 'Đã đánh dấu' : 'Đánh dấu', disabled: dau, onClick: () => tt.game.modAction(mod.id, lenh, { slot: v.slot }) }] : [{ text: ban ? 'Đang dở việc khác' : 'Đi tới', disabled: ban, onClick: () => tt.game.travelTo(v.slot) }],
+  });
 }

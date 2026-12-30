@@ -1,15 +1,10 @@
 // Kết nối tới phòng: tự nối lại khi rớt, gửi lại lệnh còn nằm trong save, báo cho bảng vẽ lại.
 import { MAY_CHU, MA_PHONG, PHONG_CHUNG } from './so.js';
 import { doc, dangBan, nhanDuoc } from './luat.js';
+import { nho, layKhoa } from './chung.js';
 
-const K = 'mod:giao_luu:';
-const nho = {
-  doc(k, m) { try { return JSON.parse(localStorage.getItem(K + k)) ?? m; } catch { return m; } },
-  ghi(k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch { /* đầy bộ nhớ */ } },
-};
-const TU_NHAN = ['gd', 'gdtra']; // hàng từ bàn giao dịch: cả hai đã xác nhận nên tự vào túi
+const TU_NHAN = ['gd', 'gdtra', 'cuop', 'thuong', 'dgtra', 'dgduoc', 'dgban', 'dghoa', 'dgve']; // tự nhận: hàng hai bên đã xác nhận, đồ cướp được, vết thương, hàng đấu giá
 export const daChot = (b) => b.ta.khoa && b.ho.khoa;
-const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
 
 /** Chuẩn hóa địa chỉ người chơi gõ; trả undefined khi không dùng được. */
 export function diaChi(s) {
@@ -20,12 +15,14 @@ export function diaChi(s) {
   } catch { return undefined; }
 }
 
-export function taoMang(tt, mod) {
+/** `rieng`: phòng cố định, nối riêng với phòng Giao Lưu (Đấu Giá Hội). */
+export function taoMang(tt, mod, rieng) {
+  const TU_VAO = rieng ? `tuVao:${rieng}` : 'tuVao';
   const nghe = new Set();
   const m = {
-    may: MAY_CHU || nho.doc('may', ''), phong: nho.doc('phong', PHONG_CHUNG), an: new Set(nho.doc('an', [])),
+    may: MAY_CHU || nho.doc('may', ''), phong: rieng ?? nho.doc('phong', PHONG_CHUNG), an: new Set(nho.doc('an', [])),
     trangThai: 'ngoai', // ngoai | noi | trong
-    loi: undefined, id: undefined, nguoi: [], chu: [], cho: [], goi: [], ban: [], chuaDoc: 0,
+    loi: undefined, id: undefined, nguoi: [], chu: [], cho: [], goi: [], ban: [], no: [], dau: { lo: [] }, chuaDoc: 0,
     nghe(f) { nghe.add(f); return () => nghe.delete(f); },
   };
   const bao = (loai) => { for (const f of nghe) f(loai); };
@@ -34,12 +31,21 @@ export function taoMang(tt, mod) {
   let cho = 1000;
   let nhip;
   let ten;
+  let canh; // cảnh giới đã báo cho phòng
+  const sucNay = ({ nhanVat: n }) => ({ canh: tt.core['kernel/realms'].nameOfRealm(n.canhGioi, n.tieuCanhGioi), c: n.canhGioi, tc: n.tieuCanhGioi });
   const ketQua = new Map(); // op → lời từ chối hoặc '' : chờ lúc rảnh tay mới ghi vào save
   const run = () => tt.state().run;
   const noi = () => `${m.may}|${m.phong}`;
   const gui = (x) => { if (m.trangThai === 'trong' && ws.readyState === 1) ws.send(JSON.stringify(x)); };
 
   const guiLai = () => { for (const l of doc(run()).gui) if (l.noi === noi() && !ketQua.has(l.op)) gui({ ...l.tin, op: l.op }); };
+
+  // máy chủ gửi số mili giây còn lại, đổi ra giờ máy này để khỏi lệch đồng hồ
+  const doiGio = (d) => {
+    const nay = Date.now();
+    const lo = (d?.lo ?? []).map((l) => ({ ...l, het: nay + (l.con ?? 0), han: nay + (l.han ?? 0) }));
+    return { lo, ...(d?.hoi ? { hoi: { ...d.hoi, het: nay + d.hoi.con } } : {}) };
+  };
 
   const daNop = new Set();
   let datCho; // đồ vừa đặt lên bàn, gộp các lần bấm liền nhau rồi mới gửi
@@ -59,15 +65,33 @@ export function taoMang(tt, mod) {
         daNop.add(b.id);
         if (!m.lenh({ t: 'gd_nop', ban: b.id, hang: b.ta.hang }, b.ta.hang)) gui({ t: 'gd_bo', ban: b.id });
       }
+      for (const no of m.no) {
+        if (daNop.has(no.id) || doc(run()).gui.some((l) => l.tin.ma === no.id)) continue;
+        const op = crypto.randomUUID();
+        tt.game.modAction(mod.id, 'bi_cuop', { op, noi: noi(), no });
+        const l = doc(run()).gui.find((x) => x.op === op);
+        if (!l) break;
+        daNop.add(no.id);
+        gui({ ...l.tin, op });
+      }
       for (const g of m.goi.filter((x) => TU_NHAN.includes(x.kieu) && nhanDuoc(tt, x.hang))) if (!m.nhanGoi(g)) break;
     }
     dangChot = false;
   };
 
+  /** Khí huyết và đòn mạnh nhất lúc vào trận, theo bảng chỉ số của game. */
+  const chienLuc = ({ nhanVat: n }) => {
+    try {
+      const s = tt.core['combat/sheet'].playerSheet(n, tt.content);
+      const tron = (x) => Math.min(1e15, Math.max(1, Math.round(x)));
+      return { hp: tron(s.hpOnEntry / Math.max(0.05, 1 - s.guard)), st: tron(Math.max(s.spellPower, ...s.skills.filter((k) => k.dang === 'cong').map((k) => k.uyLuc ?? 0))) };
+    } catch { return {}; }
+  };
+
   const nhan = {
     chao(t) {
       const goiCu = new Set(m.goi.map((g) => g.id));
-      Object.assign(m, { trangThai: 'trong', loi: undefined, id: t.id, nguoi: t.nguoi, chu: t.chu, cho: t.cho });
+      Object.assign(m, { trangThai: 'trong', loi: undefined, id: t.id, nguoi: t.nguoi, chu: t.chu, cho: t.cho, no: t.no ?? [], dau: doiGio(t.dau) });
       cho = 1000;
       datBan(t.ban);
       datGoi(t.goi, goiCu);
@@ -78,7 +102,17 @@ export function taoMang(tt, mod) {
     cho(t) { m.cho = t.cho; },
     goi(t) { datGoi(t.goi, new Set(m.goi.map((g) => g.id))); chot(); },
     ban(t) { datBan(t.ban); chot(); },
-    gdxong(t) { m.ban = m.ban.filter((b) => b.id !== t.ban); tt.ui.toast('Giao dịch xong.'); },
+    gdxong(t) {
+      const b = m.ban.find((x) => x.id === t.ban);
+      m.ban = m.ban.filter((x) => x !== b);
+      tt.ui.toast(!t.ke ? 'Giao dịch xong.' : t.ke === m.id ? `Ngươi trở mặt, cướp đồ của ${b?.voi.ten ?? 'đối phương'}.` : `${b?.voi.ten ?? 'Đối phương'} trở mặt, cướp đồ của ngươi!`);
+    },
+    dau(t) {
+      const cu = new Map(m.dau.lo.map((l) => [l.id, l]));
+      m.dau = doiGio(t.dau);
+      for (const l of m.dau.lo) if (l.trang === 'ban' && l.mua !== m.id && cu.get(l.id)?.mua === m.id) tt.ui.toast(`${l.tenMua} trả giá cao hơn ngươi.`);
+    },
+    no(t) { m.no = t.no; chot(); },
     bao(t) { tt.ui.toast(t.chu); },
     chu(t) {
       m.chu = [...m.chu, t.chu].slice(-100);
@@ -123,9 +157,8 @@ export function taoMang(tt, mod) {
     try { w = new WebSocket(`${m.may.replace(/^http/, 'ws')}/phong/${m.phong}`); } catch { m.trangThai = 'ngoai'; m.loi = 'Địa chỉ máy chủ không dùng được.'; return; }
     ws = w;
     w.onopen = () => {
-      let khoa = nho.doc('khoa');
-      if (!/^[0-9a-f]{64}$/.test(khoa)) nho.ghi('khoa', khoa = hex(crypto.getRandomValues(new Uint8Array(32))));
-      w.send(JSON.stringify({ t: 'vao', khoa, ten, canh: tt.core['kernel/realms'].nameOfRealm(r.nhanVat.canhGioi, r.nhanVat.tieuCanhGioi) }));
+      canh = sucNay(r);
+      w.send(JSON.stringify({ t: 'vao', khoa: layKhoa(), ten, ...canh, ...chienLuc(r) }));
       clearInterval(nhip);
       nhip = setInterval(() => { if (w.readyState === 1) w.send('ping'); }, 30000);
     };
@@ -154,13 +187,15 @@ export function taoMang(tt, mod) {
       if (!d) { tt.ui.toast('Địa chỉ máy chủ phải bắt đầu bằng https://'); return; }
       if (!MA_PHONG.test(phong)) { tt.ui.toast('Mã phòng gồm 4 đến 32 chữ thường, số hoặc gạch nối.'); return; }
       dong();
-      Object.assign(m, { may: d, phong, loi: undefined, nguoi: [], chu: [], cho: [], goi: [], ban: [], chuaDoc: 0 });
-      nho.ghi('may', d); nho.ghi('phong', phong); nho.ghi('tuVao', true);
+      Object.assign(m, { may: d, phong, loi: undefined, nguoi: [], chu: [], cho: [], goi: [], ban: [], no: [], chuaDoc: 0 });
+      nho.ghi('may', d);
+      if (!rieng) nho.ghi('phong', phong);
+      nho.ghi(TU_VAO, true);
       cho = 1000;
       mo();
       bao('noi');
     },
-    ra() { dong(); m.trangThai = 'ngoai'; m.loi = undefined; nho.ghi('tuVao', false); bao('noi'); },
+    ra() { dong(); m.trangThai = 'ngoai'; m.loi = undefined; nho.ghi(TU_VAO, false); bao('noi'); },
     noi(chu) { gui({ t: 'noi', chu }); },
     /** Việc trên bàn giao dịch: gd_moi, gd_vao, gd_khoa, gd_mo, gd_bo. */
     viec(t, x) {
@@ -190,6 +225,7 @@ export function taoMang(tt, mod) {
     anNguoi(id) { if (!m.an.delete(id)) m.an.add(id); nho.ghi('an', [...m.an]); bao('nguoi'); },
     dangGui: () => doc(run()).gui,
     noiNay: noi,
+    sucNay: () => ({ ...sucNay(run()), ...chienLuc(run()) }),
     daDoc() { if (m.chuaDoc) { m.chuaDoc = 0; bao('doc'); } },
   });
 
@@ -198,8 +234,9 @@ export function taoMang(tt, mod) {
     const r = run();
     // sang nhân vật khác thì vào lại bằng tên mới
     if (r && m.trangThai === 'trong' && r.nhanVat.ten !== ten) { dong(); mo(); bao('noi'); }
-    else if (r && m.trangThai === 'ngoai' && !ws && m.may && nho.doc('tuVao', false)) { mo(); bao('noi'); }
+    else if (r && m.trangThai === 'trong' && sucNay(r).canh !== canh.canh) { canh = sucNay(r); gui({ t: 'canh', ...canh, ...chienLuc(r) }); }
+    else if (r && m.trangThai === 'ngoai' && !ws && m.may && nho.doc(TU_VAO, false)) { mo(); bao('noi'); }
   });
-  if (m.may && nho.doc('tuVao', false)) mo();
+  if (m.may && nho.doc(TU_VAO, false)) mo();
   return m;
 }

@@ -15,6 +15,7 @@ import { dangKyNhanQua, giaoDienNhanQua } from './lib/nhan_qua.js';
 import { dangKyNenTang, giaoDienNenTang } from './lib/nen_tang.js';
 import { dangKyLinhDia, giaoDienLinhDia } from './lib/linh_dia.js';
 import { dangKyLinhVuc, giaoDienLinhVuc } from './lib/linh_vuc.js';
+import { dangKyMoTinh, giaoDienMoTinh } from './lib/mo_tinh.js';
 import { dangKyThuDo, giaoDienThuDo } from './lib/thu_do.js';
 import { dangKyDanhHieu, giaoDienDanhHieu } from './lib/danh_hieu.js';
 
@@ -37,6 +38,7 @@ import { dangKyDanhHieu, giaoDienDanhHieu } from './lib/danh_hieu.js';
     dangKyNenTang(tt, mod);
     dangKyLinhDia(tt, mod);
     dangKyLinhVuc(tt, mod);
+    dangKyMoTinh(tt, mod);
     dangKyThuDo(tt, mod);
     dangKyDanhHieu(tt, mod);
   },
@@ -53,6 +55,7 @@ import { dangKyDanhHieu, giaoDienDanhHieu } from './lib/danh_hieu.js';
     giaoDienNenTang(tt, mod);
     giaoDienLinhDia(tt, mod);
     giaoDienLinhVuc(tt, mod);
+    giaoDienMoTinh(tt, mod);
     giaoDienThuDo(tt, mod);
     giaoDienDanhHieu(tt, mod);
   },

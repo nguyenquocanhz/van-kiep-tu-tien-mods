@@ -185,3 +185,11 @@ export const diemCanh = (cg, tieu, goc) => {
   const o = (c) => goc(DANH_HIEU.canhGiu, 0) * ((c + 1) / (DANH_HIEU.canhGiu + 1)) ** 2;
   return Math.round(o(cg) + (tieu * (o(cg + 1) - o(cg))) / 5);
 };
+
+// Mỏ Linh Tinh. mo: số mỏ; can: cảnh giới cần; duoc: số viên mỗi lần đào; tru: trữ lượng; hoi: số năm mỏ cạn đầy lại; cach: khoảng cách mong muốn giữa hai mỏ
+export const MO_TINH = { nam: 0.25, hoi: 20, cach: 60, pham: [
+  { ten: 'Hạ phẩm', mo: 8, can: 1, duoc: [1, 2], tru: 10, sap: 0.04, mau: 0x6f8f3a },
+  { ten: 'Trung phẩm', mo: 6, can: 2, duoc: [2, 4], tru: 25, sap: 0.06, mau: 0x1f8a94 },
+  { ten: 'Thượng phẩm', mo: 4, can: 3, duoc: [5, 8], tru: 60, sap: 0.09, mau: 0x7a3fb0 },
+  { ten: 'Cực phẩm', mo: 2, can: 4, duoc: [12, 20], tru: 150, sap: 0.12, mau: 0xc8860a },
+] };

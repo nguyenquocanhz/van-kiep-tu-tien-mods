@@ -1,6 +1,6 @@
 # Máy chủ giao lưu
 
-Máy chủ cho mod `mods/giao_luu`: luận đạo, tặng quà, giao dịch hai chiều, chợ. Chạy trên Cloudflare Workers, mỗi phòng là một Durable Object dùng SQLite.
+Máy chủ cho mod `mods/giao_luu`: luận đạo, tặng quà, giao dịch hai chiều, chợ, cướp, Đấu Giá Hội, xếp hạng và Thiên Bảng. Chạy trên Cloudflare Workers, dùng Durable Object với SQLite: mỗi phòng một cái, Đấu Giá Hội là phòng `dau-gia-hoi`, bảng xếp hạng một cái riêng.
 
 ## Đưa lên Cloudflare
 
@@ -16,8 +16,8 @@ Trong thư mục này:
 
 Cần Node 24 và gói `ws`; biến `WS` trỏ tới thư mục của gói nếu nó không nằm ở đây.
 
-- `node test/thu.mjs` chạy bài thử luật.
-- `node test/may.mjs 8796` mở máy chủ thử ở `http://127.0.0.1:8796`.
+- `npm test` chạy mọi bài thử luật. `test/cuop.mjs` đọc công thức từ mod, cần tệp tạm `mods/giao_luu/lib/package.json` ghi `{"type":"module"}`.
+- `node test/may.mjs 8796` mở máy chủ thử ở `http://127.0.0.1:8796`. `TOC=20` cho đồng hồ chạy nhanh 20 lần, `XUC=0.01` cố định xúc xắc.
 
 ## Giới hạn
 

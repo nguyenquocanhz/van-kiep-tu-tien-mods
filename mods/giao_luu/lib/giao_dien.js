@@ -1,9 +1,9 @@
 // Bảng Giao Lưu: Luận đạo, Đạo hữu, Chợ, Gói hàng. Chữ từ người khác luôn đưa vào dưới dạng chữ thường, không định dạng.
-import { MAY_CHU, PHONG_CHUNG, MON, SO, LINH_THACH, CHU } from './so.js';
+import { MAY_CHU, PHONG_CHUNG, MON, SO, LINH_THACH, CHU, TI_LE, THUONG, PHONG_DAU_GIA, apChe } from './so.js';
 import { dangBan, guiDuoc, nhanDuoc } from './luat.js';
 import { daChot } from './mang.js';
+import { so } from './chung.js';
 
-const so = (n) => n.toLocaleString('vi-VN');
 const o = (css, ...con) => { const e = document.createElement('div'); e.style.cssText = css; e.append(...con); return e; };
 
 export function giaoDien(tt, mod, m) {
@@ -13,7 +13,7 @@ export function giaoDien(tt, mod, m) {
   const lenhCho = (f) => m.dangGui().some((l) => l.noi === m.noiNay() && f(l.tin));
 
   /** Ô chọn đồ. `tuTui`: lấy từ túi của mình, ngược lại chọn trong mọi vật của game. Trả { el, lay() }. */
-  function chonDo(tuTui, dau, doi = () => {}) {
+  function chonDo(tuTui, dau, doi = () => {}, { toiDa = MON, coLt = true } = {}) {
     const { kit } = tt.ui;
     const chon = new Map(dau?.mon);
     let lt = dau?.lt ?? 0;
@@ -31,10 +31,10 @@ export function giaoDien(tt, mod, m) {
         o('flex:1;min-width:0;overflow-wrap:anywhere', kit.text(ten(id))),
         kit.stepper({ value: n, min: 1, max: con(id), onChange: (v) => { chon.set(id, v); doi(lay()); } }),
         kit.button({ text: 'Bỏ', kind: 'ghost', size: 'sm', onClick: () => { chon.delete(id); ve(); doi(lay()); } }))));
-      if (chon.size < MON) dsEl.append(kit.combobox({ placeholder: 'Thêm món', options: ds.filter((x) => !chon.has(x.value)), onChange: (v) => { if (v) { chon.set(v, 1); ve(); doi(lay()); } } }));
+      if (chon.size < toiDa) dsEl.append(kit.combobox({ placeholder: 'Thêm món', options: ds.filter((x) => !chon.has(x.value)), onChange: (v) => { if (v) { chon.set(v, 1); ve(); doi(lay()); } } }));
     };
     ve();
-    el.append(oLt, dsEl);
+    el.append(...(coLt ? [oLt] : []), dsEl);
     return { el, lay };
   }
 
@@ -57,6 +57,13 @@ export function giaoDien(tt, mod, m) {
       el.append(kit.text({ text: n ? `Chỉ ${n.ten} thấy và đổi được.` : 'Ai trong phòng cũng đổi được. Đồ đưa ra rời túi ngay, rút về lúc nào cũng được.', variant: 'muted', block: true }),
         kit.section({ title: 'Đưa ra' }), ban.el, kit.section({ title: 'Đổi lấy' }), doi.el);
     }, buttons: [{ text: n ? 'Gửi đề nghị' : 'Treo lên', kind: 'primary', onClick: () => { const h = ban.lay(); const g = doi.lay(); return coGi(h) && coGi(g) && m.lenh({ t: 'rao', hang: h, doi: g, ...(n ? { den: n.id } : {}) }, h); } }, { text: 'Thôi' }] });
+  }
+
+  async function raTay(n) {
+    const d = apChe(m.nguoi.find((x) => x.id === m.id), n);
+    const thua = TI_LE.mat(-d);
+    const ok = await mod.ui.confirm({ title: `Cướp ${n.ten}`, text: `Tỉ lệ thành ${TI_LE.cuop(d)}%. Thành thì lấy ${TI_LE.phan(d)}% linh thạch${d >= 1 ? ' và một món ngẫu nhiên' : ''} của người ấy. Thua thì ngươi mất ${thua}% khí huyết, ít nhất ${THUONG[TI_LE.muc(thua)]}.`, ok: 'Ra tay' });
+    if (ok) m.lenh({ t: 'cuop', den: n.id });
   }
 
   const moiGiaoDich = (n) => {
@@ -90,11 +97,13 @@ export function giaoDien(tt, mod, m) {
     },
     nguoi(el) {
       const { kit } = tt.ui;
-      return [['nguoi', 'chao'], () => {
+      return [['nguoi', 'chao', 'tui'], () => {
+        const { run } = tt.state();
+        const yeu = run.nhanVat.thuongThe >= 3 ? 'Đang trọng thương' : '';
         const ds = m.nguoi.filter((n) => n.id !== m.id).sort((a, b) => b.on - a.on);
         el.replaceChildren(...(ds.length ? ds.map((n) => kit.card({
           title: n.ten, subtitle: `${n.canh}${n.on ? '' : ', đang vắng'}`, ...(laAn(n.id) ? { variant: 'muted' } : {}),
-          buttons: [{ text: 'Tặng quà', onClick: () => moTang(n) }, n.on ? { text: 'Giao dịch', onClick: () => moiGiaoDich(n) } : { text: 'Đề nghị đổi', onClick: () => moRao(n) }, { text: laAn(n.id) ? 'Hiện lời' : 'Ẩn lời', onClick: () => m.anNguoi(n.id) }],
+          buttons: [{ text: 'Tặng quà', onClick: () => moTang(n) }, n.on ? { text: 'Giao dịch', onClick: () => moiGiaoDich(n) } : { text: 'Đề nghị đổi', onClick: () => moRao(n) }, ...(n.on && Number.isInteger(n.c) ? [{ text: yeu || 'Cướp', disabled: !!yeu || dangBan(run) || lenhCho((t) => t.t === 'cuop'), onClick: () => raTay(n) }] : []), { text: laAn(n.id) ? 'Hiện lời' : 'Ẩn lời', onClick: () => m.anNguoi(n.id) }],
         })) : [kit.empty('Trong phòng chưa có ai khác. Đưa mã phòng cho bạn để cùng vào.')]));
       }];
     },
@@ -122,10 +131,10 @@ export function giaoDien(tt, mod, m) {
     },
     goi(el) {
       const { kit } = tt.ui;
-      const KIEU = { tang: 'Quà tặng', doi: 'Hàng đổi', rut: 'Rút từ chợ', tra: 'Quà bị trả', gd: 'Hàng giao dịch', gdtra: 'Đồ giao dịch quay về' };
+      const KIEU = { tang: 'Quà tặng', doi: 'Hàng đổi', rut: 'Rút từ chợ', tra: 'Quà bị trả', gd: 'Hàng giao dịch', gdtra: 'Đồ giao dịch quay về', cuop: 'Đồ cướp được', thuong: 'Vết thương' };
       return [['goi', 'chao', 'tui'], () => {
         const ban = dangBan(tt.state().run);
-        const gui = m.dangGui();
+        const gui = m.dangGui().filter((l) => !l.noi.endsWith(`|${PHONG_DAU_GIA}`)); // hàng đấu giá báo ở bảng của nó
         const duoc = m.goi.filter((g) => nhanDuoc(tt, g.hang) && !lenhCho((t) => t.goi === g.id));
         el.replaceChildren(
           ...(gui.length ? [kit.text({ text: gui.some((l) => l.noi !== m.noiNay()) ? `Còn món gửi dở ở phòng ${gui.find((l) => l.noi !== m.noiNay()).noi.split('|')[1]}. Vào lại phòng đó để gửi nốt.` : 'Đang chờ máy chủ xác nhận món vừa gửi.', variant: 'hint', block: true })] : []),
@@ -134,7 +143,7 @@ export function giaoDien(tt, mod, m) {
             const co = nhanDuoc(tt, g.hang);
             const cho = lenhCho((t) => t.goi === g.id);
             return kit.card({
-              title: KIEU[g.kieu] ?? 'Gói hàng', ...(g.kieu === 'rut' ? {} : { subtitle: g.ten }), text: `${keHang(g.hang)}.`,
+              title: KIEU[g.kieu] ?? 'Gói hàng', ...(g.kieu === 'rut' ? {} : { subtitle: g.ten }), text: g.kieu === 'thuong' ? `Mất ${g.hang.mat}% khí huyết.` : `${keHang(g.hang)}.`,
               buttons: [{ text: ban ? 'Đang dở việc khác' : cho ? 'Đang trả' : co ? 'Nhận' : 'Thiếu mod', disabled: ban || cho || !co, onClick: () => m.nhanGoi(g) },
                 ...(g.kieu === 'tang' ? [{ text: 'Gửi trả', disabled: ban || cho, onClick: () => m.lenh({ t: 'tra', goi: g.id }) }] : [])],
             });
@@ -156,7 +165,7 @@ export function giaoDien(tt, mod, m) {
     function cua() { // chưa vào phòng
       let may = m.may;
       let phong = m.phong;
-      el.append(kit.text({ text: 'Trò chuyện, tặng quà và đổi đồ với người chơi khác. Vào phòng thì người trong phòng thấy tên và cảnh giới của ngươi.', variant: 'muted', block: true }),
+      el.append(kit.text({ text: 'Trò chuyện, tặng quà và đổi đồ với người chơi khác. Vào phòng thì người trong phòng thấy tên và cảnh giới của ngươi, và có thể ra tay cướp ngươi. Muốn yên ổn thì đặt mã phòng riêng.', variant: 'muted', block: true }),
         kit.section({ title: 'Mã phòng' }), kit.input({ value: phong, maxLength: 32, onChange: (v) => { phong = v.trim().toLowerCase(); } }),
         kit.text({ text: `Phòng chung là ${PHONG_CHUNG}. Đặt mã khác rồi đưa cho bạn để chơi riêng.`, variant: 'hint', block: true }));
       if (!MAY_CHU) el.append(kit.section({ title: 'Máy chủ' }), kit.input({ value: may, placeholder: 'https://…workers.dev', onChange: (v) => { may = v.trim(); } }));
@@ -185,7 +194,7 @@ export function giaoDien(tt, mod, m) {
       moThe();
     };
     veLai();
-    const tuiNay = () => { const r = tt.state().run; return r && [r.nhanVat.tuiDo, r.nhanVat.linhThach, r.active, r.tran, r.modData?.giao_luu]; };
+    const tuiNay = () => { const r = tt.state().run; return r && [r.nhanVat.tuiDo, r.nhanVat.linhThach, r.nhanVat.thuongThe, r.active, r.tran, r.modData?.giao_luu]; };
     let tui = tuiNay();
     const thoi = [
       m.nghe((loai) => { veLai(); if (dang?.[0].includes(loai)) dang[1](); }),
@@ -221,6 +230,7 @@ export function giaoDien(tt, mod, m) {
     function moBan(b0) {
       const bao = kit.text({ text: '', variant: 'muted', block: true });
       const hai = o('display:flex;gap:8px;align-items:stretch;margin:8px 0');
+      const hiem = kit.text({ text: '', block: true });
       const nut = o('');
       const dat = o('');
       let hang = b0.ta.hang;
@@ -230,7 +240,7 @@ export function giaoDien(tt, mod, m) {
       let dau;
       const doDo = chonDo(true, hang, (h) => { hang = h; m.datDo(b0.id, h); ve(m.ban.find((x) => x.id === b0.id)); });
       dat.append(kit.section({ title: 'Đặt đồ của ngươi' }), doDo.el);
-      el.append(bao, hai, nut, dat);
+      el.append(bao, hai, hiem, nut, dat);
       function ve(b) {
         if (!b) return;
         const chot = daChot(b);
@@ -246,6 +256,7 @@ export function giaoDien(tt, mod, m) {
             : !b.voi.on ? `${b.voi.ten} đang vắng.` : m.vuaDoi === b.id ? `${b.voi.ten} vừa thay đổi đồ. Xem kỹ rồi xác nhận.`
               : b.ta.khoa ? `Đang chờ ${b.voi.ten} xác nhận.` : 'Đổi món nào thì cả hai phải xác nhận lại. Đồ chỉ rời túi khi cả hai đã xác nhận.',
           tone: m.vuaDoi === b.id && !chot ? 'red' : 'plain' });
+        hiem.update(b.nguy > 0 ? { text: `${b.voi.ten} tu vi cao hơn: ${b.nguy}% trở mặt, cướp sạch đồ ngươi đặt lên bàn.`, tone: 'red' } : { text: b.nguy < 0 ? `Ngươi tu vi cao hơn: ${-b.nguy}% ngươi trở mặt, lấy đồ của ${b.voi.ten} mà không mất gì.` : '', tone: 'plain' });
         hai.replaceChildren(cot('Đồ của ngươi', b.ta, undefined, b.ta.nop), cot(`Đồ của ${b.voi.ten}`, b.ho, truoc(b.ho.hang), b.ho.nop));
         const khoa = ban ? 'Đang dở việc khác' : lech ? 'Đang cập nhật' : la ? 'Có vật thiếu mod' : trong ? 'Chưa có món nào' : '';
         nut.replaceChildren(kit.actionBar({ buttons: [
@@ -295,4 +306,5 @@ export function giaoDien(tt, mod, m) {
   const dat = () => dock.setValue(m.trangThai === 'trong' ? String(m.chuaDoc + m.goi.length + m.ban.filter((b) => b.trang === 'moi' && !b.taMoi).length) : '-');
   dat();
   m.nghe(dat);
+  return { chonDo, keHang };
 }

@@ -1,1 +1,1 @@
-{ "name": "giao-luu-van-kiep", "private": true, "type": "module", "scripts": { "test": "node test/thu.mjs" } }
+{ "name": "giao-luu-van-kiep", "private": true, "type": "module", "scripts": { "test": "node test/thu.mjs && node test/hang.mjs && node test/cuop.mjs && node test/dau_gia.mjs" } }
