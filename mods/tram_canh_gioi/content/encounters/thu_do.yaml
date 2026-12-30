@@ -1,0 +1,94 @@
+# Kỳ tuyển đồ của tông môn. Lịch mở, giá lễ, phần thưởng ở lib/so.js (THU_DO); luật ở lib/thu_do.js.
+- id: ev.tram_canh_gioi_thu_do
+  kind: event
+  utility: true
+  group_key: affairs
+  keep_order: true
+  name: Ba Ải Thu Đồ
+  tags: { place: [sect] }
+  requires: { world_affairs: world.tong_mon_tuyen_do }
+  vars:
+    thi_sinh: { from: enemy, by_player: true, type: cultivator, realm: [0, 0], by_terrain: false }
+  text: >
+    Trống sơn môn đánh ba hồi, thiếu niên các nơi đứng kín quảng trường. Bên trái là đường lên ba ải, bên phải kê một dãy ghế cho khách tới chọn đồ đệ.
+  choices:
+    - text: Dự thi ba ải để vào tông (mỗi kỳ một lần)
+      requires: { sect_membership: none, grudge_here: "<= 0", school_reputation: ">= -59", can_take_exam: true }
+      effects:
+        - record_exam: true
+        - tram_canh_gioi_thi: vao
+        - goto_scene: ai_mot
+    - text: Ngồi ghế khách, chọn một thiếu niên làm đồ đệ
+      requires: { realm: ">= 2" }
+      effects:
+        - goto_scene: chon
+    - text: Trông kỳ thi giúp tông môn của mình (mỗi kỳ một lần)
+      requires: { sect_membership: true, can_take_exam: true }
+      effects:
+        - record_exam: true
+        - time: 0.1
+        - contribution: 40
+        - log: Ngươi đứng bên trắc linh thạch cả tháng, ghi hơn nghìn cái tên. Chấp sự đường tính công cho ngươi.
+    - text: Đứng xem rồi đi
+      effects: []
+  scenes:
+    chon:
+      text: >
+        Chấp sự dẫn mấy đứa trẻ tới trước ghế ngươi. Mỗi kỳ chỉ được dắt đi một người, lễ nộp cho tông môn.
+      choices:
+        - text: Về chỗ
+          effects:
+            - goto_scene: start
+    ai_mot:
+      text: >
+        Ải thứ nhất, trắc linh thạch. Khối đá cao bằng đầu người, mặt đá mòn nhẵn vì bao nhiêu bàn tay đã đặt lên.
+      choices:
+        - text: Đặt tay lên đá
+          check: { tested_stat: constitution, difficulty: "+2", disciple_selection: true }
+          success:
+            - log: Đá sáng từ chân lên tới đỉnh.
+            - tram_canh_gioi_thi: dat
+            - goto_scene: ai_hai
+          failure:
+            - log: Đá chỉ ấm lên một chút rồi thôi.
+            - goto_scene: ai_hai
+        - text: Rút khỏi kỳ thi
+          effects:
+            - tram_canh_gioi_thi: ket
+    ai_hai:
+      text: >
+        Ải thứ hai, vấn tâm lộ. Chín trăm bậc đá trong sương, bậc nào cũng nghe tiếng người quen gọi sau lưng.
+      choices:
+        - text: Đi một mạch, không ngoái lại
+          check: { tested_stat: dao_heart, difficulty: "+2", by_player: true }
+          success:
+            - log: Tiếng gọi nhỏ dần. Tới bậc cuối thì sương tan.
+            - tram_canh_gioi_thi: dat
+            - goto_scene: ai_ba
+          failure:
+            - log: Ngươi ngoái lại một lần, quay lên thì đã đứng ở bậc đầu.
+            - goto_scene: ai_ba
+        - text: Dừng lại nghe cho rõ ai đang gọi
+          check: { tested_stat: comprehension, difficulty: "+2", by_player: true }
+          success:
+            - log: Nghe kỹ thì đó là tiếng của chính ngươi. Sương tan ngay dưới chân.
+            - tram_canh_gioi_thi: dat
+            - goto_scene: ai_ba
+          failure:
+            - log: Càng nghe càng nhiều giọng, tới lúc chuông thu quân ngươi vẫn đứng giữa đường.
+            - goto_scene: ai_ba
+        - text: Rút khỏi kỳ thi
+          effects:
+            - tram_canh_gioi_thi: ket
+    ai_ba:
+      text: >
+        Ải cuối là lôi đài. {thi_sinh} giữ đài, chắp tay chào. Chủ khảo dặn điểm tới thì dừng.
+      choices:
+        - text: Lên đài
+          effects:
+            - { combat: "{thi_sinh}", enemy_rank: normal, deal_with: false, has_rules: true, no_grudge: true }
+            - { tram_canh_gioi_thi: dat, if: won }
+            - tram_canh_gioi_thi: ket
+        - text: Bỏ ải này
+          effects:
+            - tram_canh_gioi_thi: ket

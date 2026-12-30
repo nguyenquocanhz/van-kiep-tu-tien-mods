@@ -1,7 +1,7 @@
 # Dựng và ký APK bằng Android SDK, không cần Gradle. Chạy: pwsh apk\dung.ps1
 $ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true
 Set-Location $PSScriptRoot
-$ban='1.9'; $so=11
+$ban='1.10'; $so=12
 $mods = 'tram_canh_gioi', 'tang_phuc', 'tro_ly_tu_tien', 'gia_toc' # thư mục trong mods\ được nhúng sẵn, theo thứ tự nạp
 $sdk = $env:ANDROID_HOME ? $env:ANDROID_HOME : "$env:LOCALAPPDATA\Android\Sdk"
 $bt = "$sdk\build-tools\35.0.0"; $jar = "$sdk\platforms\android-35\android.jar"

@@ -166,6 +166,17 @@ export const themTuLinh = (bac, khi) => TU_LINH.moiBac * bac * Math.max(0, Math.
 export const giaTuLinh = (cg, bac) => ({ tien: giaDan(cg, 'tho') * (bac + 1), tinh: Math.max(0, bac + 1 - TU_LINH.tinhTu) });
 export const tenKhi = (khi) => (khi >= 4.5 ? 'Đậm đặc' : khi >= 3 ? 'Dồi dào' : khi >= 1.5 ? 'Trung bình' : 'Loãng');
 
+// Linh vực: vùng xanh đậm trên bản đồ. luoi: chia bản đồ thành chừng này ô, mỗi ô một vùng; banKinh theo đơn vị bản đồ
+export const LINH_VUC = { dotPha: 0.7, banKinh: 20, luoi: [8, 5], hien: 5 };
+
+// Thu đồ. ti: mốc cộng dồn tư chất của mỗi thiếu niên; gia: lễ nhận đồ đệ so với giá Diên Thọ Đan; congHien theo số ải đã qua
+export const THU_DO = {
+  chuKy: 12, keoDai: 5, soTong: 5, nguoi: 3, hien: 8, canh: 2, canhChanTruyen: 3, haoCam: 45, congHien: [0, 10, 30, 80],
+  ti: [['thien_kieu', 0.05], ['thien_tai', 0.3], ['kha', 0.7], ['pham', 1]], tiDaiDien: [['thien_kieu', 0.15], ['thien_tai', 0.55], ['kha', 1]],
+  gia: { pham: 0.05, kha: 0.2, thien_tai: 1, thien_kieu: 3 },
+};
+export const giaThuDo = (cg, pham) => Math.round(THU_DO.gia[pham] * giaDan(Math.max(1, cg), 'tho'));
+
 // Danh hiệu và điểm luân hồi. `cong`: mỗi danh hiệu tăng chừng này điểm của kiếp vừa hết; `tien`: linh thạch mang sang kiếp mới cho mỗi danh hiệu và mỗi cảnh giới kiếp trước
 export const DANH_HIEU = { cong: 0.02, congMax: 0.6, tien: 20, diemThe: 5, diemVan: 10, diemThu: 5, capBao: 10, canhGiu: 9 };
 /** Game nhân đôi điểm mỗi cảnh giới; tới cảnh giới 100 thành số 31 chữ số nên từ Chân Tiên trở lên tăng theo bình phương. */

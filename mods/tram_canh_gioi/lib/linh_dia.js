@@ -1,6 +1,7 @@
 // Linh địa: dò nơi linh khí đậm đặc, bày Tụ Linh Trận ở đó để tăng tỉ lệ đột phá khi xung kích tại chỗ.
 // modData: linhDia [{ slot, noi, khi }], tuLinh { slot, noi, khi, bac } (mỗi lúc một trận).
 import * as S from './so.js';
+import { veLinhVuc } from './linh_vuc.js';
 
 const so = (x) => Math.round(x).toLocaleString('vi-VN');
 const pt = (x) => `${(Math.round(x * 1000) / 10).toLocaleString('vi-VN')}%`;
@@ -109,6 +110,7 @@ export function giaoDienLinhDia(tt, mod) {
           buttons: o ? [] : [{ text: 'Đi tới', disabled: ban, onClick: () => tt.game.travelTo(x.slot) }],
         }));
       }
+      veLinhVuc(tt, mod, el, ban);
     };
     ve();
     return tt.subscribe(ve);

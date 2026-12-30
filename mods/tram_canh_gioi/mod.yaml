@@ -1,6 +1,6 @@
 id: tram_canh_gioi
 name: Trăm Cảnh Giới
-version: 2.8.0
+version: 2.9.0
 api_version: 1
 content_keys: en
 description: |
@@ -14,6 +14,8 @@ description: |
   Truy tra tung tích kẻ thù rồi tới tận nơi ra tay; từ Hóa Thần gọi được đệ tử đã chết về từ Trường Hà Thời Gian, từ Luyện Khí truy được chân linh người thân rồi kéo về hoặc xuống Địa Phủ đòi người, ký khế ước.
   Đạo Cơ Thạch ba phẩm Hạ, Trung, Thượng: nâng phẩm nền của cảnh giới đang ở, hoặc mang vào đột phá để dễ ra Thượng phẩm.
   Dò nơi linh khí đậm đặc rồi bày Tụ Linh Trận tại đó để tăng tỉ lệ đột phá.
+  Linh vực tô xanh đậm trên bản đồ: xung kích trong vùng được +70% tỉ lệ đột phá.
+  Kỳ thu đồ của các tông môn: thi ba ải để vào tông, hoặc chọn thiếu niên dự tuyển làm đồ đệ; chừng 12 năm có một lần Thu Đồ Đại Điển.
   29 danh hiệu giữ qua mọi kiếp, đeo một cái để nhận tác dụng; hết kiếp được thêm điểm luân hồi, sang kiếp mới có linh thạch kiếp trước để lại.
   Mod đổi luật nên game khóa Tỉ thí khi bật. Gỡ mod thì nhân vật bị kéo về cảnh giới cao nhất còn lại.
 
