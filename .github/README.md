@@ -8,7 +8,7 @@ Hướng dẫn cài app và giới thiệu từng mod: https://nguyenquocanhz.gi
 | `mods/tang_phuc` | Tăng Phúc | 1.1.0 |
 | `mods/tro_ly_tu_tien` | Trợ Lý Tu Tiên | 1.4.0 |
 | `mods/gia_toc` | Gia Tộc Sản Nghiệp | 1.1.0 |
-| `mods/giao_luu` | Giao Lưu Đạo Hữu | 1.1.0 |
+| `mods/giao_luu` | Giao Lưu Đạo Hữu | 1.2.0 |
 
 `apk/` là mã nguồn app Android mở trang game và nhúng sẵn các mod trên. `giao-luu/` là máy chủ của mod Giao Lưu Đạo Hữu, chạy trên Cloudflare Workers. `trang/` là trang wiki, đăng từ nhánh `gh-pages`: `git subtree push --prefix trang origin gh-pages`.
 
@@ -18,6 +18,7 @@ Hướng dẫn cài app và giới thiệu từng mod: https://nguyenquocanhz.gi
 
 | Nhánh | APK | Nội dung chính |
 | --- | --- | --- |
+| `giao-luu-v1.2.0` | 1.13 | Đấu Giá Hội nằm trong giao diện game, đặt được đạo hiệu riêng khi vào hội |
 | `v2.10.0` | 1.12 | 20 mỏ Linh Tinh; Giao Lưu Đạo Hữu 1.1.0: xếp hạng, Thiên Bảng, cướp, Đấu Giá Hội, nhiều nhân vật |
 | `giao-luu-v1.0.0` | 1.11 | Mod Giao Lưu Đạo Hữu: luận đạo, tặng quà, giao dịch hai chiều, chợ giữa người chơi |
 | `v2.9.0` | 1.10 | Linh vực xanh đậm trên bản đồ (+70% tỉ lệ đột phá), kỳ thu đồ của các tông môn |

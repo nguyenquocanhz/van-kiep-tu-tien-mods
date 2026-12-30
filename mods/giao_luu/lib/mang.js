@@ -35,6 +35,8 @@ export function taoMang(tt, mod, rieng) {
   const sucNay = ({ nhanVat: n }) => ({ canh: tt.core['kernel/realms'].nameOfRealm(n.canhGioi, n.tieuCanhGioi), c: n.canhGioi, tc: n.tieuCanhGioi });
   const ketQua = new Map(); // op → lời từ chối hoặc '' : chờ lúc rảnh tay mới ghi vào save
   const run = () => tt.state().run;
+  /** Đấu Giá Hội cho đặt đạo hiệu riêng; phòng Giao Lưu dùng tên nhân vật. */
+  const tenNay = (r) => (rieng && nho.doc('hieuHoi', '')) || r.nhanVat.ten;
   const noi = () => `${m.may}|${m.phong}`;
   const gui = (x) => { if (m.trangThai === 'trong' && ws.readyState === 1) ws.send(JSON.stringify(x)); };
 
@@ -152,7 +154,7 @@ export function taoMang(tt, mod, rieng) {
     const r = run();
     if (!r) return;
     m.trangThai = 'noi';
-    ten = r.nhanVat.ten;
+    ten = tenNay(r);
     let w;
     try { w = new WebSocket(`${m.may.replace(/^http/, 'ws')}/phong/${m.phong}`); } catch { m.trangThai = 'ngoai'; m.loi = 'Địa chỉ máy chủ không dùng được.'; return; }
     ws = w;
@@ -195,6 +197,14 @@ export function taoMang(tt, mod, rieng) {
       mo();
       bao('noi');
     },
+    /** Đổi đạo hiệu trong hội; để trống hoặc trùng tên nhân vật thì dùng tên nhân vật. */
+    datHieu(s) {
+      const r = run();
+      const hieu = s.replace(/\s+/g, ' ').trim().slice(0, 24);
+      nho.ghi('hieuHoi', hieu === r?.nhanVat.ten ? '' : hieu);
+      if (r && m.trangThai === 'trong' && tenNay(r) !== ten) { dong(); mo(); bao('noi'); }
+    },
+    hieu: () => (run() ? tenNay(run()) : ''),
     ra() { dong(); m.trangThai = 'ngoai'; m.loi = undefined; nho.ghi(TU_VAO, false); bao('noi'); },
     noi(chu) { gui({ t: 'noi', chu }); },
     /** Việc trên bàn giao dịch: gd_moi, gd_vao, gd_khoa, gd_mo, gd_bo. */
@@ -233,7 +243,7 @@ export function taoMang(tt, mod, rieng) {
     chot();
     const r = run();
     // sang nhân vật khác thì vào lại bằng tên mới
-    if (r && m.trangThai === 'trong' && r.nhanVat.ten !== ten) { dong(); mo(); bao('noi'); }
+    if (r && m.trangThai === 'trong' && tenNay(r) !== ten) { dong(); mo(); bao('noi'); }
     else if (r && m.trangThai === 'trong' && sucNay(r).canh !== canh.canh) { canh = sucNay(r); gui({ t: 'canh', ...canh, ...chienLuc(r) }); }
     else if (r && m.trangThai === 'ngoai' && !ws && m.may && nho.doc(TU_VAO, false)) { mo(); bao('noi'); }
   });

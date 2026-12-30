@@ -1,6 +1,6 @@
 id: giao_luu
 name: Giao Lưu Đạo Hữu
-version: 1.1.0
+version: 1.2.0
 api_version: 1
 devices: [desktop, mobile]
 description: |
@@ -8,9 +8,9 @@ description: |
   Vào phòng chung hoặc tự đặt mã phòng để chơi riêng với bạn. Chỉ nối mạng khi bấm "Vào phòng" "Vào hội" hoặc mở Bảng Xếp Hạng; người trong phòng thấy tên và cảnh giới của nhân vật, và có thể ra tay cướp.
   Bàn giao dịch: hai bên cùng đặt linh thạch, vật phẩm và thấy ngay mọi thay đổi; chỉ khi cả hai xác nhận đồ mới đổi chủ.
   Cướp: giao dịch với người tu vi cao hơn có tỉ lệ bị trở mặt lấy hết đồ trên bàn; cũng có thể tự ra tay cướp người trong phòng. Bên thua mang thương thế theo mức áp chế, không bao giờ chết.
-  Đấu Giá Hội toàn máy chủ: ai cũng đưa đồ lên và ra giá, giá sàn bằng giá trị món, người mở hội hưởng 10%. Tan hội còn 10 phút gửi thư khiêu chiến để đoạt món.
+  Đấu Giá Hội toàn máy chủ, mở bằng nút Đấu giá trên thanh công cụ hoặc ngay trong trấn, thành; đặt được đạo hiệu riêng khi vào hội. Ai cũng đưa đồ lên và ra giá, giá sàn bằng giá trị món, người mở hội hưởng 10%. Tan hội còn 10 phút gửi thư khiêu chiến để đoạt món.
   Nhân Vật: nuôi nhiều nhân vật trên một máy, mỗi người có save và danh tính riêng, mỗi tab chọn một người.
   Bảng Xếp Hạng: top tu vi toàn máy chủ, chỉ hiện người đã bấm Ghi danh, gỡ tên lúc nào cũng được. Thẻ Thiên Bảng: khiêu chiến người hạng trên để chiếm vị trí và đạo hiệu.
-  Đồ gửi đi rời túi ngay và được máy chủ giữ tới khi người kia nhận, người đang vắng vẫn nhận được sau. Mở bằng nút "Mod".
+  Đồ gửi đi rời túi ngay và được máy chủ giữ tới khi người kia nhận, người đang vắng vẫn nhận được sau. Các bảng khác mở bằng nút "Mod".
 
 script: main.js
