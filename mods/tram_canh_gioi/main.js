@@ -2,6 +2,10 @@
 import { themCanhGioi } from './lib/canh_gioi.js';
 import { themNoiDung, muonTranh } from './lib/noi_dung.js';
 import { ganAnh } from './lib/anh.js';
+import { themDoMoi, muonTranhDo } from './lib/do_moi.js';
+import { dangKyThuongHoi, giaoDienThuongHoi } from './lib/thuong_hoi.js';
+import { dangKyDoiCanh, ngheDoiCanh } from './lib/doi_canh.js';
+import { themTienTich } from './lib/tien_tich.js';
 import { themKhu } from './lib/khu.js';
 import { dangKyDuong } from './lib/duong.js';
 import { dangKyLuat, ngheThangNghe } from './lib/luat.js';
@@ -24,9 +28,12 @@ import { dangKyDanhHieu, giaoDienDanhHieu } from './lib/danh_hieu.js';
   contentKeys: 'en',
   boot(tt, mod) {
     themCanhGioi(tt, mod); // trước hết: đan và quái cần cảnh giới đã có
-    themNoiDung(tt, mod);
+    themNoiDung(tt, mod, themDoMoi(tt, mod));
     ganAnh(tt);
     themKhu(tt, mod);
+    themTienTich(tt, mod);
+    dangKyDoiCanh(tt, mod);
+    dangKyThuongHoi(tt, mod);
     dangKyLuat(tt, mod);
     dangKyDuong(tt, mod);
     dangKyThienKiep(tt, mod);
@@ -43,12 +50,15 @@ import { dangKyDanhHieu, giaoDienDanhHieu } from './lib/danh_hieu.js';
     dangKyDanhHieu(tt, mod);
   },
   ready(tt, mod) {
+    ngheDoiCanh(tt, mod);
     muonTranh(tt);
+    muonTranhDo(tt);
     ngheThangNghe(tt, mod);
     ngheSoDai();
     giaoDienThienKiep(tt, mod);
     giaoDienBinhCanh(tt, mod);
     ngheMeDan(tt, mod);
+    giaoDienThuongHoi(tt, mod);
     giaoDienPhapBao(tt, mod);
     giaoDienLinhThu(tt, mod);
     giaoDienNhanQua(tt, mod);

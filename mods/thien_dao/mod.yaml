@@ -1,0 +1,15 @@
+id: thien_dao
+name: Thiên Đạo Đại Thế Giới
+version: 1.0.0
+api_version: 1
+content_keys: en
+devices: [desktop, mobile]
+description: |
+  Mở rộng bản đồ: bảy châu mới giữa biển với 26 nơi đi tới được, vẽ bằng đúng nét của bản đồ gốc. Kiếp đang chơi vẫn chơi tiếp, không phải bắt đầu lại.
+  Mua hải đồ để mở mây quanh một châu, vượt biển từ Trúc Cơ trở lên.
+  Mỗi châu có một tấm bia đạo: hạ kẻ thủ bia rồi tham ngộ để khắc đạo ngân; đủ bảy đạo ngân thì hợp đạo.
+  Thiên vận cả thế giới đổi sau mỗi 30 tới 60 năm, có tám loại: Linh Khí Phục Tô, Sát Kiếp Giáng Lâm, Mạt Pháp Chi Kiếp…
+  Công đức và nghiệp lực quyết định thiên mệnh: được trời ban thưởng hoặc bị thiên phạt. Bố thí, hóa nghiệp, vấn thiên, nghịch thiên cải vận.
+  Chạy riêng được hoặc bật cùng Trăm Cảnh Giới. Mở bằng nút "Mod". Mod đổi luật nên game khóa Tỉ thí khi bật.
+
+script: main.js

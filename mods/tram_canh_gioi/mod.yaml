@@ -1,10 +1,12 @@
 id: tram_canh_gioi
 name: Trăm Cảnh Giới
-version: 2.10.0
+version: 2.11.0
 api_version: 1
 content_keys: en
 description: |
   Nối thêm 94 cảnh giới sau Hóa Thần (tổng 100), chia theo Nhân Giới, Tiên Giới, Thần Giới, Chí Tôn Giới, Hỗn Độn Giới. Muốn sang giới mới phải lên Đài Phi Thăng.
+  Nhân Giới sau Hóa Thần gồm Luyện Hư, Phản Hư, Hợp Đạo, Đại Thừa, Độ Kiếp, mỗi cảnh đủ Sơ kỳ, Trung kỳ, Hậu kỳ, Đại viên mãn. Kiếp đang chơi từ bản cũ được tự dời sang bậc tương ứng.
+  456 pháp khí và công pháp cho mọi cảnh giới từ Luyện Hư trở lên, chia năm phẩm Hư, Chân Tiên, Chân Thần, Chí Tôn, Hỗn Độn; mua ở Vạn Giới Thương Hội, nhặt trong Di Tích Tiên Nhân hoặc từ kẻ địch.
   Vào được Thập Vạn Đại Sơn, Địa Phủ với Thập Điện Diêm La, Thiên Đình và các giới trên; mỗi nơi có thủ lĩnh riêng.
   Thiên kiếp nhiều đợt từ cửa Nguyên Anh trở lên, mỗi đợt chọn một cách chống; độ kiếp hoàn mỹ được khắc Lôi Văn.
   Ngộ Đạo, Hóa Phàm, Hồng Trần Luyện Tâm để nới bình cảnh; Đốn Ngộ Đan và Nhiên Thọ Đan kèm đan phương.

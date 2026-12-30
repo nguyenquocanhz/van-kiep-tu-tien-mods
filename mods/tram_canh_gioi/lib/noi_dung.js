@@ -33,9 +33,9 @@ export const CONG_PHAP_GOC = 'item.dan_khi_quyet';
 /** id quái mới → id quái gốc, để mượn tranh. */
 export const TRANH = new Map();
 
-const pham = (cg) => Math.min(7, cg + 2);
 
-export function themNoiDung(tt, mod) {
+export function themNoiDung(tt, mod, phamGioi) {
+  const pham = (cg) => (cg > S.GOC ? phamGioi[S.GIOI.indexOf(S.gioiCua(cg))] : cg + 2);
   const lay = (id) => { const x = mod.original(id); if (!x) throw new Error(`Game không còn mục ${id}`); return x; };
   const cacCanh = tt.core['kernel/realms'].CANH_GIOI;
   const quai = [];
@@ -72,7 +72,7 @@ export function themNoiDung(tt, mod) {
       use: [{ lifespan: nam }],
     });
     if (cg >= S.GOC && cg + 1 < S.TONG) vat.push({
-      id: danPha(cg), name: `${cacCanh[cg + 1].ten} Phá Cảnh Đan`, type: 'pill', grade_level: 7, realm: cg, price: S.giaDan(cg, 'pha'),
+      id: danPha(cg), name: `${cacCanh[cg + 1].ten} Phá Cảnh Đan`, type: 'pill', grade_level: pham(cg), realm: cg, price: S.giaDan(cg, 'pha'),
       description: `Dùng lúc xung kích ${cacCanh[cg + 1].ten}, đan khí nâng đỡ chân nguyên qua cửa ải.`,
       breakthrough: { realm: cg + 1, rate: S.DOT_PHA_DAN },
     });

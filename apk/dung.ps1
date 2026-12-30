@@ -1,8 +1,8 @@
 # Dựng và ký APK bằng Android SDK, không cần Gradle. Chạy: pwsh apk\dung.ps1
 $ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true
 Set-Location $PSScriptRoot
-$ban='1.13'; $so=15
-$mods = 'tram_canh_gioi', 'tang_phuc', 'tro_ly_tu_tien', 'gia_toc', 'giao_luu' # thư mục trong mods\ được nhúng sẵn, theo thứ tự nạp
+$ban='1.14'; $so=16
+$mods = 'tram_canh_gioi', 'tang_phuc', 'tro_ly_tu_tien', 'gia_toc', 'giao_luu', 'thien_dao' # thư mục trong mods\ được nhúng sẵn, theo thứ tự nạp
 $sdk = $env:ANDROID_HOME ? $env:ANDROID_HOME : "$env:LOCALAPPDATA\Android\Sdk"
 $bt = "$sdk\build-tools\35.0.0"; $jar = "$sdk\platforms\android-35\android.jar"
 $b = "$env:TEMP\vankiep-apk"; $apk = "VanKiepTuTien-web-$ban.apk"

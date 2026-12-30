@@ -22,11 +22,11 @@ Phần tham khảo lấy từ kết quả tìm kiếm trên các trang hỏi đ�
 
 | Giới | Cảnh giới trong mod | Số bậc | Gợi ý từ |
 |---|---|---|---|
-| Nhân Giới | 6 cảnh giới gốc của game, rồi Luyện Hư, Hợp Thể, Đại Thừa, Độ Kiếp | 10 | Phàm Nhân Tu Tiên, Tinh Thần Biến |
+| Nhân Giới | 6 cảnh giới gốc của game, rồi Luyện Hư, Phản Hư, Hợp Đạo, Đại Thừa, Độ Kiếp | 11 | Phàm Nhân Tu Tiên, Tinh Thần Biến |
 | Tiên Giới | Chân Tiên, Thiên Tiên, Huyền Tiên, Kim Tiên, Thái Ất Kim Tiên, Đại La Kim Tiên; mỗi bậc chia Hạ, Trung, Thượng Vị | 18 | Phàm Nhân Tu Tiên, Tinh Thần Biến |
 | Thần Giới | Chân Thần, Thiên Thần, Thần Tướng, Thần Vương, Thần Hoàng, Thần Đế, Thần Tôn, Chuẩn Chí Tôn; mỗi bậc chia ba vị | 24 | Tinh Thần Biến, Thế Giới Hoàn Mỹ |
 | Chí Tôn Giới | Chí Tôn Nhất Phẩm tới Cửu Phẩm, rồi Viên Mãn | 10 | Đại Chúa Tể |
-| Hỗn Độn Giới | Khai Đạo Cảnh: Ngộ, Minh, Lập, Hợp, Dung, Hóa, Chứng Đạo, Đạo Quân, Đạo Chủ, Đạo Tổ, Vĩnh Hằng, Siêu Thoát (mỗi bậc ba trọng), Viên Mãn, Hỗn Độn Chúa Tể | 38 | Mãng Hoang Kỷ, Nhất Niệm Vĩnh Hằng |
+| Hỗn Độn Giới | Khai Đạo Cảnh: Ngộ, Minh, Lập, Hợp, Dung, Hóa, Chứng Đạo, Đạo Quân, Đạo Chủ, Đạo Tổ, Vĩnh Hằng, Siêu Thoát (mỗi bậc ba trọng), Hỗn Độn Chúa Tể | 37 | Mãng Hoang Kỷ, Nhất Niệm Vĩnh Hằng |
 
 Con đường nhục thân 15 bậc lấy ý từ Vĩnh Sinh (mười tầng nhục thân), Mãng Hoang Kỷ (thần ma luyện thể) và Phật Bản Thị Đạo (lấy lực thành thánh).
 

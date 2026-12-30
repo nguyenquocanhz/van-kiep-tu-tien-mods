@@ -34,19 +34,19 @@ export const MO = { nam: 0.1, sap: 0.06, sanLuong: 0.5 };
 export const HA_QUAI = { tuVi: 10, linhThach: 100000 };
 export const tiLeQuai = (linhKhi) => Math.min(0.35, 0.03 + 0.03 * Math.max(0, linhKhi));
 
-// Thang cảnh giới. Bốn cảnh giới đầu còn ở Nhân Giới, mỗi giới sau mở bằng Đài Phi Thăng.
+// Thang cảnh giới. Năm cảnh giới đầu còn ở Nhân Giới, mỗi giới sau mở bằng Đài Phi Thăng.
 const nhan = (ds, duoi) => ds.flatMap((t) => duoi.map((d) => `${t} ${d}`));
 const VI = ['Hạ Vị', 'Trung Vị', 'Thượng Vị'];
 const TRONG = ['Nhất Trọng', 'Nhị Trọng', 'Tam Trọng'];
 const PHAM = ['Nhất', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Lục', 'Thất', 'Bát', 'Cửu'];
 const THANG = [
-  { id: 'nhan', ten: 'Nhân Giới', canh: ['Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp'] },
+  { id: 'nhan', ten: 'Nhân Giới', canh: ['Luyện Hư', 'Phản Hư', 'Hợp Đạo', 'Đại Thừa', 'Độ Kiếp'] },
   { id: 'tien', ten: 'Tiên Giới', hieu: 'Tiên Linh', canh: nhan(['Chân Tiên', 'Thiên Tiên', 'Huyền Tiên', 'Kim Tiên', 'Thái Ất Kim Tiên', 'Đại La Kim Tiên'], VI) },
   { id: 'than', ten: 'Thần Giới', hieu: 'Thần Huyết', canh: nhan(['Chân Thần', 'Thiên Thần', 'Thần Tướng', 'Thần Vương', 'Thần Hoàng', 'Thần Đế', 'Thần Tôn', 'Chuẩn Chí Tôn'], VI) },
   { id: 'chi_ton', ten: 'Chí Tôn Giới', hieu: 'Chí Tôn', canh: [...PHAM.map((x) => `Chí Tôn ${x} Phẩm`), 'Chí Tôn Viên Mãn'] },
   {
     id: 'hon_don', ten: 'Hỗn Độn Giới', hieu: 'Hỗn Độn',
-    canh: [...nhan(['Ngộ Đạo', 'Minh Đạo', 'Lập Đạo', 'Hợp Đạo', 'Dung Đạo', 'Hóa Đạo', 'Chứng Đạo', 'Đạo Quân', 'Đạo Chủ', 'Đạo Tổ', 'Vĩnh Hằng', 'Siêu Thoát'], TRONG).map((x) => `Khai Đạo · ${x}`), 'Khai Đạo Viên Mãn', 'Hỗn Độn Chúa Tể'],
+    canh: [...nhan(['Ngộ Đạo', 'Minh Đạo', 'Lập Đạo', 'Hợp Đạo', 'Dung Đạo', 'Hóa Đạo', 'Chứng Đạo', 'Đạo Quân', 'Đạo Chủ', 'Đạo Tổ', 'Vĩnh Hằng', 'Siêu Thoát'], TRONG).map((x) => `Khai Đạo · ${x}`), 'Hỗn Độn Chúa Tể'],
   },
 ];
 /** Tên 94 cảnh giới mới, theo thứ tự. */
@@ -68,9 +68,9 @@ export const DAO_LU = { haoCam: 60, duNgoan: 15, tuVi: 0.05, toiDa: 3 };
 
 // Con đường nhục thân: bậc và cảnh giới tối thiểu để luyện bậc đó
 export const THE = [
-  ['Luyện Bì', 0], ['Luyện Cân', 1], ['Luyện Cốt', 2], ['Hoán Huyết', 3], ['Luyện Tạng', 4], ['Kim Cang Thân', 5], ['Bất Diệt Thể', 7],
-  ['Tiên Thể', 10], ['Kim Tiên Thể', 19], ['Đại La Thể', 25], ['Thần Thể', 28], ['Thần Vương Thể', 37], ['Chí Tôn Thể', 52],
-  ['Nhục Thân Thành Thánh', 62], ['Nhục Thân Chứng Đạo', 80],
+  ['Luyện Bì', 0], ['Luyện Cân', 1], ['Luyện Cốt', 2], ['Hoán Huyết', 3], ['Luyện Tạng', 4], ['Kim Cang Thân', 5], ['Bất Diệt Thể', 8],
+  ['Tiên Thể', 11], ['Kim Tiên Thể', 20], ['Đại La Thể', 26], ['Thần Thể', 29], ['Thần Vương Thể', 38], ['Chí Tôn Thể', 53],
+  ['Nhục Thân Thành Thánh', 63], ['Nhục Thân Chứng Đạo', 81],
 ];
 export const HOA_HAU = 10; // hỏa hầu cần cho một bậc
 export const TOI_THE = { hoaHau: 2, thuong: 0.08, gia: 0.5 }; // mỗi năm tôi thể: hỏa hầu, tỉ lệ bị thương nhẹ, phần giá Diên Thọ Đan
@@ -193,3 +193,19 @@ export const MO_TINH = { nam: 0.25, hoi: 20, cach: 60, pham: [
   { ten: 'Thượng phẩm', mo: 4, can: 3, duoc: [5, 8], tru: 60, sap: 0.09, mau: 0x7a3fb0 },
   { ten: 'Cực phẩm', mo: 2, can: 4, duoc: [12, 20], tru: 150, sap: 0.12, mau: 0xc8860a },
 ] };
+
+// Đồ từ Luyện Hư trở lên: mỗi giới một phẩm (Thần phẩm của game hệ số 7,5). Trong cùng phẩm, đồ của bậc cao nhất mạnh hơn bậc đầu `tang`.
+export const DO_MOI = {
+  tang: 0.14,
+  theoKip: 5, // chiêu của món đồ còn mạnh theo pháp lực chủ tới bậc này kể từ cảnh giới của nó
+  pham: [
+    { id: 'hu', ten: 'Hư phẩm', mau: '#4d7f9e', heSo: 8.5, hoi: 0.72, nam: 30 },
+    { id: 'chan_tien', ten: 'Chân Tiên phẩm', mau: '#2f8f7a', heSo: 10, hoi: 0.74, nam: 40 },
+    { id: 'chan_than', ten: 'Chân Thần phẩm', mau: '#b5651d', heSo: 12.5, hoi: 0.76, nam: 50 },
+    { id: 'chi_ton', ten: 'Chí Tôn phẩm', mau: '#8a3ab9', heSo: 15, hoi: 0.78, nam: 60 },
+    { id: 'hon_don', ten: 'Hỗn Độn phẩm', mau: '#a8324a', heSo: 18, hoi: 0.8, nam: 70 },
+  ],
+  gia: { binh: 27000, giap: 20000, tam: 25000, thuat: 26000 }, // nhân heTien của cảnh giới
+  roi: { thuong: 0.04, tinh_anh: 0.12, boss: 0.35 }, // tỉ lệ rơi khi hạ địch từ Luyện Hư trở lên, theo hạng
+  kem: 2, // địch thấp hơn mình quá chừng này bậc thì không rơi
+};
