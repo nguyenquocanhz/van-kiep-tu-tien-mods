@@ -1,0 +1,12 @@
+id: giao_luu
+name: Giao Lưu Đạo Hữu
+version: 1.0.0
+api_version: 1
+devices: [desktop, mobile]
+description: |
+  Gặp người chơi khác qua mạng: luận đạo (trò chuyện), tặng quà, giao dịch hai chiều và đổi đồ ở chợ.
+  Vào phòng chung hoặc tự đặt mã phòng để chơi riêng với bạn. Chỉ nối mạng khi bấm "Vào phòng"; người trong phòng thấy tên và cảnh giới của nhân vật.
+  Bàn giao dịch: hai bên cùng đặt linh thạch, vật phẩm và thấy ngay mọi thay đổi; chỉ khi cả hai xác nhận đồ mới đổi chủ.
+  Đồ gửi đi rời túi ngay và được máy chủ giữ tới khi người kia nhận, người đang vắng vẫn nhận được sau. Mở bằng nút "Mod".
+
+script: main.js

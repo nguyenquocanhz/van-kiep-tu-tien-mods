@@ -5,6 +5,7 @@
 !/.github/
 !/mods/
 !/apk/
+!/giao-luu/
 # Khóa ký APK và mật khẩu: không bao giờ đưa lên
 khoa/
 *.jks
@@ -14,3 +15,5 @@ matkhau*
 *.apk
 *.idsig
 *.zip
+node_modules/
+.wrangler/

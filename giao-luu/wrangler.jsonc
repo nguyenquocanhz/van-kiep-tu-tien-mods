@@ -1,0 +1,10 @@
+{
+  "name": "giao-luu-van-kiep",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  // Mỗi phòng là một Durable Object, giữ tin nhắn, gói hàng và chợ trong SQLite của nó
+  "durable_objects": { "bindings": [{ "name": "PHONG", "class_name": "Phong" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Phong"] }],
+  // Trang được phép nối vào; APK mở đúng trang này nên có cùng nguồn
+  "vars": { "NGUON": "https://van-kiep-tu-tien.vuhaiquan2k1.workers.dev" }
+}

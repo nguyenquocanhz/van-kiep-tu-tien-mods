@@ -6,8 +6,9 @@
 | `mods/tang_phuc` | Tăng Phúc | 1.1.0 |
 | `mods/tro_ly_tu_tien` | Trợ Lý Tu Tiên | 1.4.0 |
 | `mods/gia_toc` | Gia Tộc Sản Nghiệp | 1.1.0 |
+| `mods/giao_luu` | Giao Lưu Đạo Hữu | 1.0.0 |
 
-`apk/` là mã nguồn app Android mở trang game và nhúng sẵn các mod trên.
+`apk/` là mã nguồn app Android mở trang game và nhúng sẵn các mod trên. `giao-luu/` là máy chủ của mod Giao Lưu Đạo Hữu, chạy trên Cloudflare Workers.
 
 ## Nhánh
 
@@ -15,6 +16,7 @@
 
 | Nhánh | APK | Nội dung chính |
 | --- | --- | --- |
+| `giao-luu-v1.0.0` | 1.11 | Mod Giao Lưu Đạo Hữu: luận đạo, tặng quà, giao dịch hai chiều, chợ giữa người chơi |
 | `v2.9.0` | 1.10 | Linh vực xanh đậm trên bản đồ (+70% tỉ lệ đột phá), kỳ thu đồ của các tông môn |
 | `v2.8.0` | 1.9 | 29 danh hiệu giữ qua mọi kiếp, thêm điểm luân hồi lúc hết kiếp, linh thạch cho kiếp sau |
 | `gia-toc-v1.1.0` | 1.8 | Bảng Tặng Quà: gửi từ xa, tặng cả nhà, không giới hạn số lần mỗi năm |
